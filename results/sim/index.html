@@ -1,0 +1,459 @@
+the<!doctype html><html><head><meta charset="utf-8"><title>RoboMind-UAV Simulation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{font-family:system-ui,sans-serif;margin:0 auto;max-width:1100px;padding:16px;background:#fafafa;color:#212121}
+section{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:12px 16px;margin:18px 0}
+h2{font-size:17px} img{max-width:100%;border:1px solid #eee}
+pre{white-space:pre-wrap;font-size:12px;background:#f5f5f5;padding:10px;border-radius:6px} pre.plain{font-family:system-ui,sans-serif;font-size:14px;background:#f1f8e9} h3{font-size:14px;margin:14px 0 6px} summary{cursor:pointer;color:#455a64}
+.tag{color:#fff;border-radius:4px;padding:2px 8px;font-size:13px;margin-left:8px}
+.ok{color:#2e7d32;font-size:13px;margin-left:8px} .bad{color:#c62828;font-size:13px;margin-left:8px}
+</style></head><body><h1>RoboMind-UAV — simulated scenarios</h1>
+<p>Extension: <b>explainability module</b> - every decision gets an annotated map (numbered reasons on the map) and a plain-language explanation for the supervisor. Grey: flown path · dashed: advisory action · hatched red: no-fly zone (dashed: 50 m buffer). Advisory output only.</p>
+<img src="overview.png" alt="overview"><section><h2>S01 — Nominal inspection flight
+<span class="tag" style="background:#2e7d32">continue</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S01.png" alt="annotated map S01">
+<h3>Simulation</h3><img src="S01.gif" alt="simulation S01">
+<h3>Plain-language explanation</h3><pre class="plain">CONTINUE THE MISSION AT 10.9 M/S.
+
+Why:
+ 1. All readings are inside their limits: wind 2.8 m/s, battery 86.9 %, nearest obstacle 29.8 m, GPS good, motor 42 °C.
+
+Recommended speed: 10.9 m/s, because the wind is calm and obstacles are far and the battery is high (nominal cruise).
+
+Why not return to base?
+   No safety limit is exceeded: battery, wind, obstacles, GPS and motor are all inside their limits.
+
+What would change the advice:
+   The advice would change if the wind rose above 6 m/s or a person appeared below the path (the drone would slow down).
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: continue the mission. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: CONTINUE at 10.92 m/s  (advisory - supervisor confirms)
+- Rule base: decision &#x27;continue&#x27; via rules r45, r33, r34; all recommendations [&#x27;continue&#x27;]; speed nominal
+- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -&gt; risk &#x27;low&#x27;; P(MotorFault)=0.00; evidence {&#x27;Wind&#x27;: &#x27;low&#x27;, &#x27;DrainRate&#x27;: &#x27;normal&#x27;, &#x27;Vibration&#x27;: &#x27;normal&#x27;, &#x27;MotorTemp&#x27;: &#x27;normal&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;low&#x27;}
+- Fuzzy: 10.92 m/s; strongest rule F9 (IF wind is calm AND obstacle is far AND battery is high THEN fast, strength 1.0)
+- Planner (full_mission): 14-step plan: fly uav1 zone_forest zone_base l5 l4; pick-pod uav1 pod_a zone_base; fly uav1 zone_base zone_solar l4 l3; inspect uav1 panel_row_3 zone_solar l3 l2; fly uav1 zone_solar zone_base l2 l1; hand-over-data uav1 panel_row_3 zone_base; charge uav1 zone_base l1 l6; fly uav1 zone_base zone_forest l6 l5; fly uav1 zone_forest zone_windfarm l5 l4; inspect uav1 turbine_07 zone_windfarm l4 l3; place-pod uav1 pod_a zone_windfarm; fly uav1 zone_windfarm zone_forest l3 l2; fly uav1 zone_forest zone_base l2 l1; hand-over-data uav1 turbine_07 zone_base</pre></details></section><section><h2>S02 — Moderate wind on the way to the wind farm
+<span class="tag" style="background:#f9a825">slow_down</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S02.png" alt="annotated map S02">
+<h3>Simulation</h3><img src="S02.gif" alt="simulation S02">
+<h3>Plain-language explanation</h3><pre class="plain">SLOW DOWN AND CARRY ON AT 5 M/S.
+
+Why:
+ 1. Wind is 6.8 m/s. That is moderate (6-10 m/s), so the drone needs extra control margin.
+
+Recommended speed: 5 m/s, because the wind is moderate and obstacles are far and the battery is high (moderate wind, open air); capped at 5 m/s for this manoeuvre.
+
+Why not just continue the mission?
+   Because the wind is moderate.
+
+Why not return to base?
+   No safety limit is exceeded: battery, wind, obstacles, GPS and motor are all inside their limits.
+
+What would change the advice:
+   The drone could continue the mission if the wind fell below 6 m/s.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: slow down and carry on. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: SLOW_DOWN at 5.0 m/s  (advisory - supervisor confirms)
+- Rule base: decision &#x27;slow_down&#x27; via rules r45, r32, r35, r36, r4; all recommendations [&#x27;slow_down&#x27;]; speed reduced (exceptions: moderate_wind)
+- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -&gt; risk &#x27;low&#x27;; P(MotorFault)=0.00; evidence {&#x27;Wind&#x27;: &#x27;low&#x27;, &#x27;DrainRate&#x27;: &#x27;normal&#x27;, &#x27;Vibration&#x27;: &#x27;normal&#x27;, &#x27;MotorTemp&#x27;: &#x27;normal&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;low&#x27;}
+- Fuzzy: 7.5 m/s; strongest rule F6 (IF wind is moderate AND obstacle is far AND battery is high THEN moderate, strength 0.933)
+- Planner (full_mission): 15-step plan: fly uav1 zone_forest zone_base l4 l3; pick-pod uav1 pod_a zone_base; fly uav1 zone_base zone_solar l3 l2; inspect uav1 panel_row_3 zone_solar l2 l1; fly uav1 zone_solar zone_base l1 l0; charge uav1 zone_base l0 l6; hand-over-data uav1 panel_row_3 zone_base; fly uav1 zone_base zone_forest l6 l5; wait-for-clearance uav1 zone_forest zone_windfarm l5 l4; fly uav1 zone_forest zone_windfarm l4 l3; inspect uav1 turbine_07 zone_windfarm l3 l2; place-pod uav1 pod_a zone_windfarm; fly uav1 zone_windfarm zone_forest l2 l1; fly uav1 zone_forest zone_base l1 l0; hand-over-data uav1 turbine_07 zone_base
+- CONFLICT C7 [fuzzy vs rules, P7]: Fuzzy speed 7.5 m/s exceeds the 5.0 m/s cap for &#x27;slow_down&#x27;. =&gt; Speed capped at 5.0 m/s.</pre></details></section><section><h2>S03 — Wind above the airframe limit
+<span class="tag" style="background:#1565c0">return_home</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S03.png" alt="annotated map S03">
+<h3>Simulation</h3><img src="S03.gif" alt="simulation S03">
+<h3>Plain-language explanation</h3><pre class="plain">RETURN TO BASE AT 4 M/S.
+
+Why:
+ 1. Wind is 11.3 m/s, above the 10 m/s limit this drone can safely fly in.
+
+Recommended speed: 4 m/s, because the wind is strong and obstacles are far (keep control authority in gusts).
+
+Why not just continue the mission?
+   Because the wind is above the safe limit.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (79.1 %) is above the 15 % emergency level and a motor fault is unlikely (7 %).
+
+What would change the advice:
+   The drone could continue the mission if the wind dropped below 10 m/s.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: return to base. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: RETURN_HOME at 4.0 m/s  (advisory - supervisor confirms)
+- Rule base: decision &#x27;return_home&#x27; via rules r45, r23, r3; all recommendations [&#x27;return_home&#x27;, &#x27;continue&#x27;]; speed nominal
+- Bayesian net: P(FlightRisk)= low 0.14 / medium 0.43 / high 0.43 -&gt; risk &#x27;high&#x27;; P(MotorFault)=0.07; evidence {&#x27;Wind&#x27;: &#x27;high&#x27;, &#x27;DrainRate&#x27;: &#x27;high&#x27;, &#x27;Vibration&#x27;: &#x27;high&#x27;, &#x27;MotorTemp&#x27;: &#x27;normal&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;high&#x27;}
+- Fuzzy: 4.0 m/s; strongest rule F3 (IF wind is strong AND obstacle is far THEN slow, strength 1.0)
+- Planner (return_home): 1-step plan: fly uav1 zone_forest zone_base l4 l3</pre></details></section><section><h2>S04 — Critical battery
+<span class="tag" style="background:#c62828">land_now</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S04.png" alt="annotated map S04">
+<h3>Simulation</h3><img src="S04.gif" alt="simulation S04">
+<h3>Plain-language explanation</h3><pre class="plain">LAND NOW.
+
+Why:
+ 1. Battery is at 11.5 %, below the 15 % emergency reserve.
+
+Stop forward flight and descend straight down.
+
+Why not just continue the mission?
+   Because the battery is almost empty.
+
+Why not fly back to base?
+   Because the battery is almost empty; flying any further is riskier than landing here.
+
+What would change the advice:
+   The drone could continue the mission if only a recharge would change this.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: land now. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: LAND_NOW at 0.0 m/s  (advisory - supervisor confirms)
+  landing mode: vertical_descent
+- Rule base: decision &#x27;land_now&#x27; via rules r45, r20, r5; all recommendations [&#x27;land_now&#x27;, &#x27;continue&#x27;]; speed nominal
+- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -&gt; risk &#x27;low&#x27;; P(MotorFault)=0.00; evidence {&#x27;Wind&#x27;: &#x27;low&#x27;, &#x27;DrainRate&#x27;: &#x27;normal&#x27;, &#x27;Vibration&#x27;: &#x27;normal&#x27;, &#x27;MotorTemp&#x27;: &#x27;normal&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;low&#x27;}
+- Fuzzy: 7.5 m/s; strongest rule F11 (IF wind is calm AND obstacle is far AND battery is low THEN moderate, strength 1.0)</pre></details></section><section><h2>S05 — Tree inside stopping distance in the forest strip
+<span class="tag" style="background:#ef6c00">reroute</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S05.png" alt="annotated map S05">
+<h3>Simulation</h3><img src="S05.gif" alt="simulation S05">
+<h3>Plain-language explanation</h3><pre class="plain">GO AROUND THE HAZARD AT 1.1 M/S.
+
+Why:
+ 1. An obstacle is 2.7 m away, closer than the 5 m the drone needs to stop.
+
+Recommended speed: 1.1 m/s, because obstacles are near (an obstacle inside stopping distance dominates everything).
+
+Why not just continue the mission?
+   Because an obstacle is inside the stopping distance.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (85 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).
+
+What would change the advice:
+   The drone could continue the mission if the path ahead were clear for more than 5 m.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: go around the hazard. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: REROUTE at 1.08 m/s  (advisory - supervisor confirms)
+- Rule base: decision &#x27;reroute&#x27; via rules r45, r30, r7; all recommendations [&#x27;reroute&#x27;, &#x27;continue&#x27;]; speed nominal
+- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -&gt; risk &#x27;low&#x27;; P(MotorFault)=0.00; evidence {&#x27;Wind&#x27;: &#x27;low&#x27;, &#x27;DrainRate&#x27;: &#x27;normal&#x27;, &#x27;Vibration&#x27;: &#x27;normal&#x27;, &#x27;MotorTemp&#x27;: &#x27;normal&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;low&#x27;}
+- Fuzzy: 1.08 m/s; strongest rule F1 (IF obstacle is near THEN crawl, strength 1.0)
+- Planner (full_mission): 14-step plan: fly uav1 zone_forest zone_base l5 l4; pick-pod uav1 pod_a zone_base; fly uav1 zone_base zone_solar l4 l3; inspect uav1 panel_row_3 zone_solar l3 l2; fly uav1 zone_solar zone_base l2 l1; hand-over-data uav1 panel_row_3 zone_base; charge uav1 zone_base l1 l6; fly uav1 zone_base zone_forest l6 l5; fly uav1 zone_forest zone_windfarm l5 l4; inspect uav1 turbine_07 zone_windfarm l4 l3; place-pod uav1 pod_a zone_windfarm; fly uav1 zone_windfarm zone_forest l3 l2; fly uav1 zone_forest zone_base l2 l1; hand-over-data uav1 turbine_07 zone_base</pre></details></section><section><h2>S06 — LiDAR dropout (incomplete knowledge)
+<span class="tag" style="background:#6a1b9a">hold</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S06.png" alt="annotated map S06">
+<h3>Simulation</h3><img src="S06.gif" alt="simulation S06">
+<h3>Plain-language explanation</h3><pre class="plain">HOVER IN PLACE.
+
+Why:
+ 1. The obstacle sensor (LiDAR) is not reporting. The system cannot know whether the path is clear, so it does not assume that it is.
+
+Stop forward flight (0 m/s) and hover until the situation is clear.
+
+Why not just continue the mission?
+   Because the obstacle sensor is offline.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (84.9 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).
+
+Why not fly home?
+   Moving while the drone cannot see or locate itself reliably is riskier than hovering until the problem clears.
+
+What would change the advice:
+   The drone could continue the mission if the LiDAR came back online.
+
+Missing information:
+   - LiDAR obstacle distance: missing, path treated as possibly blocked
+
+Confidence: low - information is missing, so the advice is a precaution, not a confirmed diagnosis.
+
+Please confirm: hover in place. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: HOLD at 0.0 m/s  (advisory - supervisor confirms)
+  MISSING DATA: obstacle_dist -&gt; safe fallbacks applied (rules r2/r8/r10/r18/r19, BN marginalisation, fuzzy worst-case)
+- Rule base: decision &#x27;hold&#x27; via rules r45, r27, r8, r2; all recommendations [&#x27;hold&#x27;, &#x27;continue&#x27;]; speed nominal
+- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -&gt; risk &#x27;low&#x27;; P(MotorFault)=0.00; evidence {&#x27;Wind&#x27;: &#x27;low&#x27;, &#x27;DrainRate&#x27;: &#x27;normal&#x27;, &#x27;Vibration&#x27;: &#x27;normal&#x27;, &#x27;MotorTemp&#x27;: &#x27;normal&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;low&#x27;}
+- Fuzzy: 1.08 m/s; strongest rule F1 (IF obstacle is near THEN crawl, strength 1.0); worst-case substituted for [&#x27;obstacle&#x27;]</pre></details></section><section><h2>S07 — Motor overheating with high diagnosed risk
+<span class="tag" style="background:#c62828">land_now</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S07.png" alt="annotated map S07">
+<h3>Simulation</h3><img src="S07.gif" alt="simulation S07">
+<h3>Plain-language explanation</h3><pre class="plain">LAND NOW.
+
+Why:
+ 1. Motor temperature is 87.3 °C, above the 80 °C limit.
+ 2. The risk model rates this flight as high risk (65 % chance).
+
+Stop forward flight and descend straight down.
+
+Why not just continue the mission?
+   Because the motor is overheating.
+
+Why not fly back to base?
+   Because the motor is overheating; flying any further is riskier than landing here.
+
+What would change the advice:
+   The drone could continue the mission if the motor cooled down; and if the symptoms (vibration, drift, battery drain) went back to normal.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: land now. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: LAND_NOW at 0.0 m/s  (advisory - supervisor confirms)
+  landing mode: vertical_descent
+- Rule base: decision &#x27;land_now&#x27; via rules r45, r21, r14, r16; all recommendations [&#x27;land_now&#x27;, &#x27;return_home&#x27;, &#x27;slow_down&#x27;]; speed reduced (exceptions: moderate_wind)
+- Bayesian net: P(FlightRisk)= low 0.05 / medium 0.30 / high 0.65 -&gt; risk &#x27;high&#x27;; P(MotorFault)=0.99; evidence {&#x27;Wind&#x27;: &#x27;low&#x27;, &#x27;DrainRate&#x27;: &#x27;high&#x27;, &#x27;Vibration&#x27;: &#x27;high&#x27;, &#x27;MotorTemp&#x27;: &#x27;hot&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;low&#x27;}
+- Ontology: diagnosed MotorOverheatFault -&gt; axiom MotorOverheatFault ⊑ ∃recoveredBy.LandImmediately (CriticalFault)
+- Fuzzy: 7.5 m/s; strongest rule F6 (IF wind is moderate AND obstacle is far AND battery is high THEN moderate, strength 0.79)</pre></details></section><section><h2>S08 — Critical battery with a person below
+<span class="tag" style="background:#c62828">land_now</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S08.png" alt="annotated map S08">
+<h3>Simulation</h3><img src="S08.gif" alt="simulation S08">
+<h3>Plain-language explanation</h3><pre class="plain">LAND NOW.
+
+Why:
+ 1. Battery is at 13.6 %, below the 15 % emergency reserve.
+ 2. A person is below the drone, so it will move sideways first and land beside them, never on them.
+
+Stop forward flight and move sideways away from the person, then descend.
+
+Why not just continue the mission?
+   Because the battery is almost empty.
+
+Why not fly back to base?
+   Because the battery is almost empty; flying any further is riskier than landing here.
+
+What would change the advice:
+   The drone could continue the mission if only a recharge would change this.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: land now. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: LAND_NOW at 0.0 m/s  (advisory - supervisor confirms)
+  landing mode: offset_then_descend
+- Rule base: decision &#x27;land_now&#x27; via rules r45, r20, r5; all recommendations [&#x27;land_now&#x27;, &#x27;slow_down&#x27;]; speed reduced (exceptions: people_below)
+- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -&gt; risk &#x27;low&#x27;; P(MotorFault)=0.00; evidence {&#x27;Wind&#x27;: &#x27;low&#x27;, &#x27;DrainRate&#x27;: &#x27;normal&#x27;, &#x27;Vibration&#x27;: &#x27;normal&#x27;, &#x27;MotorTemp&#x27;: &#x27;normal&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;low&#x27;}
+- Fuzzy: 7.5 m/s; strongest rule F11 (IF wind is calm AND obstacle is far AND battery is low THEN moderate, strength 1.0)</pre></details></section><section><h2>S09 — Camera sees wires, LiDAR reports clear (contradictory perception)
+<span class="tag" style="background:#6a1b9a">hold</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S09.png" alt="annotated map S09">
+<h3>Simulation</h3><img src="S09.gif" alt="simulation S09">
+<h3>Plain-language explanation</h3><pre class="plain">HOVER IN PLACE.
+
+Why:
+ 1. The camera sees an obstacle (possibly wires) that the LiDAR does not (LiDAR says 29.8 m clear). Thin objects are often missed by LiDAR, so the system assumes the obstacle is real.
+
+Stop forward flight (0 m/s) and hover until the situation is clear.
+
+Why not just continue the mission?
+   Because the camera sees an obstacle the LiDAR misses.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (84.9 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).
+
+Why not fly home?
+   Moving while the drone cannot see or locate itself reliably is riskier than hovering until the problem clears.
+
+What would change the advice:
+   The drone could continue the mission if a second look confirmed the path is clear.
+
+Confidence: medium - the rule base alone would have chosen to continue the mission; another layer overruled it.
+
+Please confirm: hover in place. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: HOLD at 0.0 m/s  (advisory - supervisor confirms)
+- Rule base: decision &#x27;continue&#x27; via rules r45, r33, r34; all recommendations [&#x27;continue&#x27;]; speed nominal
+- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -&gt; risk &#x27;low&#x27;; P(MotorFault)=0.00; evidence {&#x27;Wind&#x27;: &#x27;low&#x27;, &#x27;DrainRate&#x27;: &#x27;normal&#x27;, &#x27;Vibration&#x27;: &#x27;normal&#x27;, &#x27;MotorTemp&#x27;: &#x27;normal&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;low&#x27;}
+- Fuzzy: 10.92 m/s; strongest rule F9 (IF wind is calm AND obstacle is far AND battery is high THEN fast, strength 1.0)
+- Planner (full_mission): 14-step plan computed for the rule decision, discarded because the final action is &#x27;hold&#x27;
+- CONFLICT C5 [perception:camera vs perception:lidar, P5]: Camera reports an obstacle but LiDAR reports 29.8 m. Thin objects (wires) are often missed by LiDAR. =&gt; Open-world policy: &#x27;not detected&#x27; != &#x27;not present&#x27;; hold and re-sense.</pre></details></section><section><h2>S10 — Supervisor asks to continue in high wind
+<span class="tag" style="background:#1565c0">return_home</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S10.png" alt="annotated map S10">
+<h3>Simulation</h3><img src="S10.gif" alt="simulation S10">
+<h3>Plain-language explanation</h3><pre class="plain">RETURN TO BASE AT 4 M/S.
+
+Why:
+ 1. The supervisor asked the drone to continue the mission. That would break a hard safety limit, so the request was declined and logged.
+ 2. Wind is 10.8 m/s, above the 10 m/s limit this drone can safely fly in.
+
+Recommended speed: 4 m/s, because the wind is strong and obstacles are far (keep control authority in gusts).
+
+Why not just continue the mission?
+   Because the supervisor&#x27;s request would break a safety limit.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (79.6 %) is above the 15 % emergency level and a motor fault is unlikely (7 %).
+
+What would change the advice:
+   The drone could continue the mission if the safety limit were no longer exceeded; and if the wind dropped below 10 m/s.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: return to base. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: RETURN_HOME at 4.0 m/s  (advisory - supervisor confirms)
+- Rule base: decision &#x27;return_home&#x27; via rules r45, r23, r3; all recommendations [&#x27;return_home&#x27;, &#x27;continue&#x27;]; speed nominal
+- Bayesian net: P(FlightRisk)= low 0.14 / medium 0.43 / high 0.43 -&gt; risk &#x27;high&#x27;; P(MotorFault)=0.07; evidence {&#x27;Wind&#x27;: &#x27;high&#x27;, &#x27;DrainRate&#x27;: &#x27;high&#x27;, &#x27;Vibration&#x27;: &#x27;high&#x27;, &#x27;MotorTemp&#x27;: &#x27;normal&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;high&#x27;}
+- Fuzzy: 4.0 m/s; strongest rule F3 (IF wind is strong AND obstacle is far THEN slow, strength 0.933)
+- Planner (return_home): 1-step plan: fly uav1 zone_forest zone_base l4 l3
+- CONFLICT C6 [supervisor vs system, P2]: Supervisor requests &#x27;continue&#x27; but &#x27;return_home&#x27; is required by a hard constraint (r23). =&gt; Override rejected and logged; supervisor must confirm manually.</pre></details></section><section><h2>S11 — Charging pad offline - mission no longer feasible
+<span class="tag" style="background:#1565c0">return_home</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S11.png" alt="annotated map S11">
+<h3>Simulation</h3><img src="S11.gif" alt="simulation S11">
+<h3>Plain-language explanation</h3><pre class="plain">RETURN TO BASE AT 8 M/S.
+
+Why:
+ 1. The remaining tasks cannot be finished with the battery left because the charging pad is unavailable.
+
+Recommended speed: 8 m/s, because the wind is calm and obstacles are far and the battery is high (nominal cruise); capped at 8 m/s for this manoeuvre.
+
+Why not just continue the mission?
+   Because the mission can no longer be finished.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (72.2 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).
+
+What would change the advice:
+   The drone could continue the mission if the charging pad came back.
+
+Confidence: medium - the rule base alone would have chosen to continue the mission; another layer overruled it.
+
+Please confirm: return to base. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: RETURN_HOME at 8.0 m/s  (advisory - supervisor confirms)
+- Rule base: decision &#x27;continue&#x27; via rules r45, r33, r34; all recommendations [&#x27;continue&#x27;]; speed nominal
+- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -&gt; risk &#x27;low&#x27;; P(MotorFault)=0.00; evidence {&#x27;Wind&#x27;: &#x27;low&#x27;, &#x27;DrainRate&#x27;: &#x27;normal&#x27;, &#x27;Vibration&#x27;: &#x27;normal&#x27;, &#x27;MotorTemp&#x27;: &#x27;normal&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;low&#x27;}
+- Fuzzy: 10.78 m/s; strongest rule F9 (IF wind is calm AND obstacle is far AND battery is high THEN fast, strength 0.61)
+- Planner (return_home): 0-step plan: 
+- CONFLICT C4 [planner vs rules, P4]: Rules chose &#x27;continue&#x27; but no valid mission plan exists from zone_base with battery level L4 (charger available: False). =&gt; Infeasible mission -&gt; abandon tasks and return home.
+- CONFLICT C7 [fuzzy vs rules, P7]: Fuzzy speed 10.78 m/s exceeds the 8.0 m/s cap for &#x27;return_home&#x27;. =&gt; Speed capped at 8.0 m/s.</pre></details></section><section><h2>S12 — Approaching the substation no-fly zone
+<span class="tag" style="background:#ef6c00">reroute</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S12.png" alt="annotated map S12">
+<h3>Simulation</h3><img src="S12.gif" alt="simulation S12">
+<h3>Plain-language explanation</h3><pre class="plain">GO AROUND THE HAZARD AT 4 M/S.
+
+Why:
+ 1. The drone is 35 m from a no-fly zone, inside the 50 m safety buffer.
+
+Recommended speed: 4 m/s, because the wind is calm and obstacles are far and the battery is high (nominal cruise); capped at 4 m/s for this manoeuvre.
+
+Why not just continue the mission?
+   Because it is too close to a no-fly zone.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (80.2 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).
+
+What would change the advice:
+   The drone could continue the mission if the route kept more than 50 m from the zone.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: go around the hazard. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: REROUTE at 4.0 m/s  (advisory - supervisor confirms)
+- Rule base: decision &#x27;reroute&#x27; via rules r45, r31, r13; all recommendations [&#x27;reroute&#x27;, &#x27;slow_down&#x27;]; speed reduced (exceptions: near_nofly)
+- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -&gt; risk &#x27;low&#x27;; P(MotorFault)=0.00; evidence {&#x27;Wind&#x27;: &#x27;low&#x27;, &#x27;DrainRate&#x27;: &#x27;normal&#x27;, &#x27;Vibration&#x27;: &#x27;normal&#x27;, &#x27;MotorTemp&#x27;: &#x27;normal&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;low&#x27;}
+- Fuzzy: 10.92 m/s; strongest rule F9 (IF wind is calm AND obstacle is far AND battery is high THEN fast, strength 1.0)
+- Planner (full_mission): 14-step plan: fly uav1 zone_forest zone_base l4 l3; pick-pod uav1 pod_a zone_base; fly uav1 zone_base zone_solar l3 l2; inspect uav1 panel_row_3 zone_solar l2 l1; fly uav1 zone_solar zone_base l1 l0; charge uav1 zone_base l0 l6; hand-over-data uav1 panel_row_3 zone_base; fly uav1 zone_base zone_forest l6 l5; fly uav1 zone_forest zone_windfarm l5 l4; inspect uav1 turbine_07 zone_windfarm l4 l3; place-pod uav1 pod_a zone_windfarm; fly uav1 zone_windfarm zone_forest l3 l2; fly uav1 zone_forest zone_base l2 l1; hand-over-data uav1 turbine_07 zone_base
+- CONFLICT C7 [fuzzy vs rules, P7]: Fuzzy speed 10.92 m/s exceeds the 4.0 m/s cap for &#x27;reroute&#x27;. =&gt; Speed capped at 4.0 m/s.</pre></details></section><section><h2>S13 — Warm motor, medium BN risk - rules and ontology disagree
+<span class="tag" style="background:#c62828">land_now</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S13.png" alt="annotated map S13">
+<h3>Simulation</h3><img src="S13.gif" alt="simulation S13">
+<h3>Plain-language explanation</h3><pre class="plain">LAND NOW.
+
+Why:
+ 1. The diagnosis points to an overheating motor (91 % likely). The safety knowledge base says this fault must be handled by the drone choosing to land now. That overrides the rule base, which had chosen to slow down and carry on.
+
+Stop forward flight and descend straight down.
+
+Why not just continue the mission?
+   Because the diagnosis shows an overheating motor.
+
+Why not fly back to base?
+   Because the diagnosis shows an overheating motor; flying any further is riskier than landing here.
+
+What would change the advice:
+   The drone could continue the mission if the fault diagnosis cleared.
+
+Confidence: medium - the rule base alone would have chosen to slow down and carry on; another layer overruled it.
+
+Please confirm: land now. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: LAND_NOW at 0.0 m/s  (advisory - supervisor confirms)
+  landing mode: vertical_descent
+- Rule base: decision &#x27;slow_down&#x27; via rules r45, r32, r35, r40, r17; all recommendations [&#x27;slow_down&#x27;]; speed reduced (exceptions: medium_risk)
+- Bayesian net: P(FlightRisk)= low 0.27 / medium 0.37 / high 0.36 -&gt; risk &#x27;medium&#x27;; P(MotorFault)=0.91; evidence {&#x27;Wind&#x27;: &#x27;low&#x27;, &#x27;DrainRate&#x27;: &#x27;normal&#x27;, &#x27;Vibration&#x27;: &#x27;high&#x27;, &#x27;MotorTemp&#x27;: &#x27;hot&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;low&#x27;}
+- Ontology: diagnosed MotorOverheatFault -&gt; axiom MotorOverheatFault ⊑ ∃recoveredBy.LandImmediately (CriticalFault)
+- Fuzzy: 10.92 m/s; strongest rule F9 (IF wind is calm AND obstacle is far AND battery is high THEN fast, strength 1.0)
+- Planner (full_mission): 14-step plan computed for the rule decision, discarded because the final action is &#x27;land_now&#x27;
+- CONFLICT C1 [ontology vs rules, P1]: Diagnosed fault MotorOverheatFault ⊑ CriticalFault (BN evidence: P(MotorFault)=0.91) requires &#x27;land_now&#x27; by axiom MotorOverheatFault ⊑ ∃recoveredBy.LandImmediately, but the rule base chose &#x27;slow_down&#x27;. =&gt; Ontology recovery axiom for a diagnosed fault outranks a rule-base default.</pre></details></section><section><h2>S14 — Anemometer missing
+<span class="tag" style="background:#f9a825">slow_down</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S14.png" alt="annotated map S14">
+<h3>Simulation</h3><img src="S14.gif" alt="simulation S14">
+<h3>Plain-language explanation</h3><pre class="plain">SLOW DOWN AND CARRY ON AT 4 M/S.
+
+Why:
+ 1. The wind sensor is not reporting, so the system assumes strong wind and slows down.
+
+Recommended speed: 4 m/s, because the wind is strong and obstacles are far (keep control authority in gusts).
+
+Why not just continue the mission?
+   Because the wind is unknown.
+
+Why not return to base?
+   No safety limit is exceeded: battery, wind, obstacles, GPS and motor are all inside their limits.
+
+What would change the advice:
+   The drone could continue the mission if the wind sensor came back online.
+
+Missing information:
+   - wind speed: missing, assumed strong
+
+Confidence: low - information is missing, so the advice is a precaution, not a confirmed diagnosis.
+
+Please confirm: slow down and carry on. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: SLOW_DOWN at 4.0 m/s  (advisory - supervisor confirms)
+  MISSING DATA: wind_speed -&gt; safe fallbacks applied (rules r2/r8/r10/r18/r19, BN marginalisation, fuzzy worst-case)
+- Rule base: decision &#x27;slow_down&#x27; via rules r45, r32, r35, r41, r19, r2; all recommendations [&#x27;slow_down&#x27;]; speed reduced (exceptions: wind_unknown)
+- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -&gt; risk &#x27;low&#x27;; P(MotorFault)=0.00; evidence {&#x27;DrainRate&#x27;: &#x27;normal&#x27;, &#x27;Vibration&#x27;: &#x27;normal&#x27;, &#x27;MotorTemp&#x27;: &#x27;normal&#x27;, &#x27;GPSQuality&#x27;: &#x27;good&#x27;, &#x27;PositionDrift&#x27;: &#x27;low&#x27;}; unobserved [&#x27;Wind&#x27;]
+- Fuzzy: 4.0 m/s; strongest rule F3 (IF wind is strong AND obstacle is far THEN slow, strength 1.0); worst-case substituted for [&#x27;wind&#x27;]
+- Planner (full_mission): 14-step plan: fly uav1 zone_forest zone_base l5 l4; pick-pod uav1 pod_a zone_base; fly uav1 zone_base zone_solar l4 l3; inspect uav1 panel_row_3 zone_solar l3 l2; fly uav1 zone_solar zone_base l2 l1; hand-over-data uav1 panel_row_3 zone_base; charge uav1 zone_base l1 l6; fly uav1 zone_base zone_forest l6 l5; fly uav1 zone_forest zone_windfarm l5 l4; inspect uav1 turbine_07 zone_windfarm l4 l3; place-pod uav1 pod_a zone_windfarm; fly uav1 zone_windfarm zone_forest l3 l2; fly uav1 zone_forest zone_base l2 l1; hand-over-data uav1 turbine_07 zone_base</pre></details></section><section><h2>S15 — GPS interference near the substation
+<span class="tag" style="background:#6a1b9a">hold</span>
+<span class="ok">✓ matches expected</span></h2>
+<h3>Visual explanation (annotated map)</h3><img src="../explain/S15.png" alt="annotated map S15">
+<h3>Simulation</h3><img src="S15.gif" alt="simulation S15">
+<h3>Plain-language explanation</h3><pre class="plain">HOVER IN PLACE.
+
+Why:
+ 1. The diagnosis points to loss of the GPS signal (65 % likely). The safety knowledge base says this fault must be handled by the drone choosing to hover in place. That overrides the rule base, which had chosen to slow down and carry on.
+
+Stop forward flight (0 m/s) and hover until the situation is clear.
+
+Why not just continue the mission?
+   Because the diagnosis shows loss of the GPS signal.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (84.9 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).
+
+Why not fly home?
+   Moving while the drone cannot see or locate itself reliably is riskier than hovering until the problem clears.
+
+What would change the advice:
+   The drone could continue the mission if the fault diagnosis cleared.
+
+Confidence: medium - the rule base alone would have chosen to slow down and carry on; another layer overruled it.
+
+Please confirm: hover in place. This is advice only; you remain in command.</pre>
+<details><summary>Technical trace (rules, probabilities, axioms, plan)</summary><pre>DECISION: HOLD at 0.0 m/s  (advisory - supervisor confirms)
+- Rule base: decision &#x27;slow_down&#x27; via rules r45, r32, r35, r38, r9; all recommendations [&#x27;slow_down&#x27;]; speed reduced (exceptions: poor_gps, medium_risk)
+- Bayesian net: P(FlightRisk)= low 0.40 / medium 0.45 / high 0.15 -&gt; risk &#x27;medium&#x27;; P(MotorFault)=0.00; evidence {&#x27;Wind&#x27;: &#x27;low&#x27;, &#x27;DrainRate&#x27;: &#x27;normal&#x27;, &#x27;Vibration&#x27;: &#x27;normal&#x27;, &#x27;MotorTemp&#x27;: &#x27;normal&#x27;, &#x27;GPSQuality&#x27;: &#x27;poor&#x27;, &#x27;PositionDrift&#x27;: &#x27;high&#x27;}
+- Ontology: diagnosed GPSLossFault -&gt; axiom GPSLossFault ⊑ ∃recoveredBy.HoldPosition
+- Fuzzy: 10.92 m/s; strongest rule F9 (IF wind is calm AND obstacle is far AND battery is high THEN fast, strength 1.0)
+- Planner (full_mission): 14-step plan computed for the rule decision, discarded because the final action is &#x27;hold&#x27;
+- CONFLICT C1 [ontology vs rules, P1]: Diagnosed fault GPSLossFault (BN evidence: P(GPSInterference)=0.65) requires &#x27;hold&#x27; by axiom GPSLossFault ⊑ ∃recoveredBy.HoldPosition, but the rule base chose &#x27;slow_down&#x27;. =&gt; Ontology recovery axiom for a diagnosed fault outranks a rule-base default.</pre></details></section></body></html>

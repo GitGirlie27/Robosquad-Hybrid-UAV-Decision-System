@@ -1,0 +1,62 @@
+FACTS: reading(battery, 55.0); reading(wind_speed, 7.2); reading(gps_hdop, 1.2); reading(obstacle_dist, 20.0); bn_risk(low); person_detected
+
+
+RESULT decision = slow_down
+[Thread main]  T [13] Call: uav_rules:first_recommended([land_now, return_home, hold, reroute, slow_down, continue], _9696)
+[Thread main]  T [20] Call: uav_rules:recommend(land_now)
+[Thread main]  T [20 +0.1ms] Fail: uav_rules:recommend(land_now)
+[Thread main]  T [20] Call: uav_rules:recommend(land_now)
+[Thread main]  T [20 +0.1ms] Fail: uav_rules:recommend(land_now)
+[Thread main]  T [20] Call: uav_rules:first_recommended([return_home, hold, reroute, slow_down, continue], _108)
+[Thread main]  T [27] Call: uav_rules:recommend(return_home)
+[Thread main]  T [27 +0.1ms] Fail: uav_rules:recommend(return_home)
+[Thread main]  T [27] Call: uav_rules:recommend(return_home)
+[Thread main]  T [27 +0.0ms] Fail: uav_rules:recommend(return_home)
+[Thread main]  T [27] Call: uav_rules:first_recommended([hold, reroute, slow_down, continue], _108)
+[Thread main]  T [34] Call: uav_rules:recommend(hold)
+[Thread main]  T [34 +0.0ms] Fail: uav_rules:recommend(hold)
+[Thread main]  T [34] Call: uav_rules:recommend(hold)
+[Thread main]  T [34 +0.0ms] Fail: uav_rules:recommend(hold)
+[Thread main]  T [34] Call: uav_rules:first_recommended([reroute, slow_down, continue], _108)
+[Thread main]  T [41] Call: uav_rules:recommend(reroute)
+[Thread main]  T [41 +0.0ms] Fail: uav_rules:recommend(reroute)
+[Thread main]  T [41] Call: uav_rules:recommend(reroute)
+[Thread main]  T [41 +0.0ms] Fail: uav_rules:recommend(reroute)
+[Thread main]  T [41] Call: uav_rules:first_recommended([slow_down, continue], _108)
+[Thread main]  T [48] Call: uav_rules:recommend(slow_down)
+[Thread main]  T [56] Call: uav_rules:speed_exception(_15308)
+[Thread main]  T [56 +0.1ms] Exit: uav_rules:speed_exception(moderate_wind)
+[Thread main]  T [48 +0.1ms] Exit: uav_rules:recommend(slow_down)
+[Thread main]  T [41 +0.2ms] Exit: uav_rules:first_recommended([slow_down, continue], slow_down)
+[Thread main]  T [34 +0.5ms] Exit: uav_rules:first_recommended([reroute, slow_down, continue], slow_down)
+[Thread main]  T [27 +0.8ms] Exit: uav_rules:first_recommended([hold, reroute, slow_down, continue], slow_down)
+[Thread main]  T [20 +1.3ms] Exit: uav_rules:first_recommended([return_home, hold, reroute, slow_down, continue], slow_down)
+[Thread main]  T [13 +2.3ms] Exit: uav_rules:first_recommended([land_now, return_home, hold, reroute, slow_down, continue], slow_down)
+
+
+WHY decision = slow_down
+  [r45] decision(slow_down)
+    fact: action_priority([land_now,return_home,hold,reroute,slow_down,continue])
+    not provable (NAF): recommend(land_now)
+    not provable (NAF): recommend(return_home)
+    not provable (NAF): recommend(hold)
+    not provable (NAF): recommend(reroute)
+    [r32] recommend(slow_down)
+      [r35] speed(reduced)
+        [r36] speed_exception(moderate_wind)
+          [r4] moderate_wind
+            fact: reading(wind_speed,7.2)
+            fact: threshold(moderate_wind,6)
+            fact: threshold(high_wind,10)
+            test: 7.2>=6
+            test: 7.2<10
+
+HOW speed(reduced) was derived:
+  [r35] speed(reduced)
+    [r36] speed_exception(moderate_wind)
+      [r4] moderate_wind
+        fact: reading(wind_speed,7.2)
+        fact: threshold(moderate_wind,6)
+        fact: threshold(high_wind,10)
+        test: 7.2>=6
+        test: 7.2<10

@@ -1,0 +1,6 @@
+# CQ6: How many missions were aborted per robot, and why?
+PREFIX :  <http://example.org/robomind/uav#>
+PREFIX kg: <http://example.org/robomind/kg#>
+SELECT ?robot (COUNT(?log) AS ?aborted) (GROUP_CONCAT(?reason; separator=" | ") AS ?reasons) WHERE {
+  ?log a :MissionLog ; kg:robot ?robot ; kg:outcome "aborted" ; kg:reason ?reason .
+} GROUP BY ?robot ORDER BY DESC(?aborted)

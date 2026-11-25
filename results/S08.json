@@ -1,0 +1,183 @@
+{
+  "id": "S08",
+  "title": "Critical battery with a person below",
+  "expected": "land_now",
+  "readings": {
+    "battery": 13.6,
+    "wind_speed": 2.9,
+    "obstacle_dist": 29.7,
+    "gps_hdop": 1.1,
+    "visibility": 8968.0,
+    "geofence_dist": 285.0,
+    "motor_temp": 40.5,
+    "drain_rate": 1.72,
+    "vibration": 0.41,
+    "position_drift": 1.31,
+    "person_detected": true,
+    "camera_obstacle": false,
+    "zone": null,
+    "position": [
+      0,
+      1
+    ]
+  },
+  "bn": {
+    "evidence": {
+      "Wind": "low",
+      "DrainRate": "normal",
+      "Vibration": "normal",
+      "MotorTemp": "normal",
+      "GPSQuality": "good",
+      "PositionDrift": "low"
+    },
+    "unobserved": [],
+    "p_risk": {
+      "low": 0.8995,
+      "medium": 0.0802,
+      "high": 0.0203
+    },
+    "risk": "low",
+    "p_motor_fault": 0.0007,
+    "p_gps_interference": 0.0172
+  },
+  "ontology": {
+    "faults": [],
+    "zone_hazards": [],
+    "nofly": [
+      "zone_airfield",
+      "zone_substation"
+    ]
+  },
+  "fuzzy": {
+    "speed": 7.5,
+    "inputs_used": {
+      "wind": 2.9,
+      "battery": 13.6,
+      "obstacle": 29.7
+    },
+    "substituted": [],
+    "fired": [
+      {
+        "rule": "F11",
+        "strength": 1.0,
+        "then": "moderate",
+        "if": "wind is calm AND obstacle is far AND battery is low",
+        "why": "max-range speed, not max speed"
+      }
+    ]
+  },
+  "rules": {
+    "decision": "land_now",
+    "facts_used": [
+      "action_priority([land_now,return_home,hold,reroute,slow_down,continue])",
+      "reading(battery,13.6)",
+      "threshold(critical_batt,15)"
+    ],
+    "fired_rules": [
+      "r45",
+      "r20",
+      "r5"
+    ],
+    "landing_mode": "offset_then_descend",
+    "missing_sensors": [],
+    "recommendations": [
+      "land_now",
+      "slow_down"
+    ],
+    "speed": "reduced",
+    "speed_exceptions": [
+      "people_below"
+    ],
+    "facts": [
+      "reading(battery, 13.6)",
+      "reading(wind_speed, 2.9)",
+      "reading(obstacle_dist, 29.7)",
+      "reading(gps_hdop, 1.1)",
+      "reading(visibility, 8968.0)",
+      "reading(geofence_dist, 285.0)",
+      "reading(motor_temp, 40.5)",
+      "person_detected",
+      "nofly_zone(zone_airfield)",
+      "nofly_zone(zone_substation)",
+      "bn_risk(low)",
+      "bn_motor_fault(0.0007)",
+      "return_need(0.0)"
+    ]
+  },
+  "rule_explanation": "WHY decision = land_now\n  [r45] decision(land_now)\n    fact: action_priority([land_now,return_home,hold,reroute,slow_down,continue])\n    [r20] recommend(land_now)\n      [r5] critical_battery\n        fact: reading(battery,13.6)\n        fact: threshold(critical_batt,15)\n        test: 13.6<15\n",
+  "plan": null,
+  "final_plan": null,
+  "resolution": {
+    "decision": "land_now",
+    "speed": 0.0,
+    "conflicts": [],
+    "rejected_override": null
+  },
+  "decision": "land_now",
+  "speed": 0.0,
+  "landing_mode": "offset_then_descend",
+  "trajectory": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ]
+  ],
+  "explanation": "DECISION: LAND_NOW at 0.0 m/s  (advisory - supervisor confirms)\n  landing mode: offset_then_descend\n- Rule base: decision 'land_now' via rules r45, r20, r5; all recommendations ['land_now', 'slow_down']; speed reduced (exceptions: people_below)\n- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -> risk 'low'; P(MotorFault)=0.00; evidence {'Wind': 'low', 'DrainRate': 'normal', 'Vibration': 'normal', 'MotorTemp': 'normal', 'GPSQuality': 'good', 'PositionDrift': 'low'}\n- Fuzzy: 7.5 m/s; strongest rule F11 (IF wind is calm AND obstacle is far AND battery is low THEN moderate, strength 1.0)",
+  "plain": {
+    "headline": "Land now.",
+    "action": "land_now",
+    "reasons": [
+      {
+        "text": "Battery is at 13.6 %, below the 15 % emergency reserve.",
+        "short": "the battery is almost empty",
+        "tag": "battery 13.6 %",
+        "anchor": "uav",
+        "counterfactual": "the battery were above the 15 % emergency reserve (only a recharge can do that)",
+        "layer": "rules",
+        "refs": [
+          "r5"
+        ],
+        "n": 1
+      },
+      {
+        "text": "A person is below the drone, so it will move sideways first and land beside them, never on them.",
+        "short": "a person is below",
+        "tag": "person below",
+        "anchor": "person",
+        "counterfactual": "",
+        "layer": "rules",
+        "refs": [
+          "r44"
+        ],
+        "n": 2
+      }
+    ],
+    "speed": "Stop forward flight and move sideways away from the person, then descend.",
+    "why_not": [
+      {
+        "q": "Why not just continue the mission?",
+        "a": "Because the battery is almost empty."
+      },
+      {
+        "q": "Why not fly back to base?",
+        "a": "Because the battery is almost empty; flying any further is riskier than landing here."
+      }
+    ],
+    "what_if": "The drone could continue the mission if the battery were above the 15 % emergency reserve (only a recharge can do that).",
+    "missing": [],
+    "confidence": {
+      "level": "high",
+      "why": "the rule base and the other layers point the same way",
+      "votes": {
+        "rule base": "land_now",
+        "risk model": "continue"
+      }
+    },
+    "ask": "Please confirm: land now. This is advice only; you remain in command."
+  },
+  "plain_text": "LAND NOW.\n\nWhy:\n 1. Battery is at 13.6 %, below the 15 % emergency reserve.\n 2. A person is below the drone, so it will move sideways first and land beside them, never on them.\n\nStop forward flight and move sideways away from the person, then descend.\n\nWhy not just continue the mission?\n   Because the battery is almost empty.\n\nWhy not fly back to base?\n   Because the battery is almost empty; flying any further is riskier than landing here.\n\nWhat would change the advice:\n   The drone could continue the mission if the battery were above the 15 % emergency reserve (only a recharge can do that).\n\nConfidence: high - the rule base and the other layers point the same way.\n\nPlease confirm: land now. This is advice only; you remain in command."
+}

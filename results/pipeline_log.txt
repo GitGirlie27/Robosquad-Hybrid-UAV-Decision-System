@@ -1,0 +1,330 @@
+
+=== S01: Nominal inspection flight ===
+CONTINUE THE MISSION AT 10.9 M/S.
+
+Why:
+ 1. All readings are inside their limits: wind 2.8 m/s, battery 86.9 %, nearest obstacle 29.8 m, GPS good, motor 42 °C.
+
+Recommended speed: 10.9 m/s, because the wind is calm and obstacles are far and the battery is high (nominal cruise).
+
+Why not return to base?
+   No safety limit is exceeded: battery, wind, obstacles, GPS and motor are all inside their limits.
+
+What would change the advice:
+   The advice would change if the wind rose above 6 m/s or a person appeared below the path (the drone would slow down).
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: continue the mission. This is advice only; you remain in command.
+
+=== S02: Moderate wind on the way to the wind farm ===
+SLOW DOWN AND CARRY ON AT 5 M/S.
+
+Why:
+ 1. Wind is 6.8 m/s. That is moderate (6-10 m/s), so the drone needs extra control margin.
+
+Recommended speed: 5 m/s, because the wind is moderate and obstacles are far and the battery is high (moderate wind, open air); capped at 5 m/s for this manoeuvre.
+
+Why not just continue the mission?
+   Because the wind is moderate.
+
+Why not return to base?
+   No safety limit is exceeded: battery, wind, obstacles, GPS and motor are all inside their limits.
+
+What would change the advice:
+   The drone could continue the mission if the wind fell below 6 m/s.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: slow down and carry on. This is advice only; you remain in command.
+
+=== S03: Wind above the airframe limit ===
+RETURN TO BASE AT 4 M/S.
+
+Why:
+ 1. Wind is 11.3 m/s, above the 10 m/s limit this drone can safely fly in.
+
+Recommended speed: 4 m/s, because the wind is strong and obstacles are far (keep control authority in gusts).
+
+Why not just continue the mission?
+   Because the wind is above the safe limit.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (79.1 %) is above the 15 % emergency level and a motor fault is unlikely (7 %).
+
+What would change the advice:
+   The drone could continue the mission if the wind dropped below 10 m/s.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: return to base. This is advice only; you remain in command.
+
+=== S04: Critical battery ===
+LAND NOW.
+
+Why:
+ 1. Battery is at 11.5 %, below the 15 % emergency reserve.
+
+Stop forward flight and descend straight down.
+
+Why not just continue the mission?
+   Because the battery is almost empty.
+
+Why not fly back to base?
+   Because the battery is almost empty; flying any further is riskier than landing here.
+
+What would change the advice:
+   The drone could continue the mission if only a recharge would change this.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: land now. This is advice only; you remain in command.
+
+=== S05: Tree inside stopping distance in the forest strip ===
+GO AROUND THE HAZARD AT 1.1 M/S.
+
+Why:
+ 1. An obstacle is 2.7 m away, closer than the 5 m the drone needs to stop.
+
+Recommended speed: 1.1 m/s, because obstacles are near (an obstacle inside stopping distance dominates everything).
+
+Why not just continue the mission?
+   Because an obstacle is inside the stopping distance.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (85 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).
+
+What would change the advice:
+   The drone could continue the mission if the path ahead were clear for more than 5 m.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: go around the hazard. This is advice only; you remain in command.
+
+=== S06: LiDAR dropout (incomplete knowledge) ===
+HOVER IN PLACE.
+
+Why:
+ 1. The obstacle sensor (LiDAR) is not reporting. The system cannot know whether the path is clear, so it does not assume that it is.
+
+Stop forward flight (0 m/s) and hover until the situation is clear.
+
+Why not just continue the mission?
+   Because the obstacle sensor is offline.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (84.9 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).
+
+Why not fly home?
+   Moving while the drone cannot see or locate itself reliably is riskier than hovering until the problem clears.
+
+What would change the advice:
+   The drone could continue the mission if the LiDAR came back online.
+
+Missing information:
+   - LiDAR obstacle distance: missing, path treated as possibly blocked
+
+Confidence: low - information is missing, so the advice is a precaution, not a confirmed diagnosis.
+
+Please confirm: hover in place. This is advice only; you remain in command.
+
+=== S07: Motor overheating with high diagnosed risk ===
+LAND NOW.
+
+Why:
+ 1. Motor temperature is 87.3 °C, above the 80 °C limit.
+ 2. The risk model rates this flight as high risk (65 % chance).
+
+Stop forward flight and descend straight down.
+
+Why not just continue the mission?
+   Because the motor is overheating.
+
+Why not fly back to base?
+   Because the motor is overheating; flying any further is riskier than landing here.
+
+What would change the advice:
+   The drone could continue the mission if the motor cooled down; and if the symptoms (vibration, drift, battery drain) went back to normal.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: land now. This is advice only; you remain in command.
+
+=== S08: Critical battery with a person below ===
+LAND NOW.
+
+Why:
+ 1. Battery is at 13.6 %, below the 15 % emergency reserve.
+ 2. A person is below the drone, so it will move sideways first and land beside them, never on them.
+
+Stop forward flight and move sideways away from the person, then descend.
+
+Why not just continue the mission?
+   Because the battery is almost empty.
+
+Why not fly back to base?
+   Because the battery is almost empty; flying any further is riskier than landing here.
+
+What would change the advice:
+   The drone could continue the mission if only a recharge would change this.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: land now. This is advice only; you remain in command.
+
+=== S09: Camera sees wires, LiDAR reports clear (contradictory perception) ===
+HOVER IN PLACE.
+
+Why:
+ 1. The camera sees an obstacle (possibly wires) that the LiDAR does not (LiDAR says 29.8 m clear). Thin objects are often missed by LiDAR, so the system assumes the obstacle is real.
+
+Stop forward flight (0 m/s) and hover until the situation is clear.
+
+Why not just continue the mission?
+   Because the camera sees an obstacle the LiDAR misses.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (84.9 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).
+
+Why not fly home?
+   Moving while the drone cannot see or locate itself reliably is riskier than hovering until the problem clears.
+
+What would change the advice:
+   The drone could continue the mission if a second look confirmed the path is clear.
+
+Confidence: medium - the rule base alone would have chosen to continue the mission; another layer overruled it.
+
+Please confirm: hover in place. This is advice only; you remain in command.
+
+=== S10: Supervisor asks to continue in high wind ===
+RETURN TO BASE AT 4 M/S.
+
+Why:
+ 1. The supervisor asked the drone to continue the mission. That would break a hard safety limit, so the request was declined and logged.
+ 2. Wind is 10.8 m/s, above the 10 m/s limit this drone can safely fly in.
+
+Recommended speed: 4 m/s, because the wind is strong and obstacles are far (keep control authority in gusts).
+
+Why not just continue the mission?
+   Because the supervisor's request would break a safety limit.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (79.6 %) is above the 15 % emergency level and a motor fault is unlikely (7 %).
+
+What would change the advice:
+   The drone could continue the mission if the safety limit were no longer exceeded; and if the wind dropped below 10 m/s.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: return to base. This is advice only; you remain in command.
+
+=== S11: Charging pad offline - mission no longer feasible ===
+RETURN TO BASE AT 8 M/S.
+
+Why:
+ 1. The remaining tasks cannot be finished with the battery left because the charging pad is unavailable.
+
+Recommended speed: 8 m/s, because the wind is calm and obstacles are far and the battery is high (nominal cruise); capped at 8 m/s for this manoeuvre.
+
+Why not just continue the mission?
+   Because the mission can no longer be finished.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (72.2 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).
+
+What would change the advice:
+   The drone could continue the mission if the charging pad came back.
+
+Confidence: medium - the rule base alone would have chosen to continue the mission; another layer overruled it.
+
+Please confirm: return to base. This is advice only; you remain in command.
+
+=== S12: Approaching the substation no-fly zone ===
+GO AROUND THE HAZARD AT 4 M/S.
+
+Why:
+ 1. The drone is 35 m from a no-fly zone, inside the 50 m safety buffer.
+
+Recommended speed: 4 m/s, because the wind is calm and obstacles are far and the battery is high (nominal cruise); capped at 4 m/s for this manoeuvre.
+
+Why not just continue the mission?
+   Because it is too close to a no-fly zone.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (80.2 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).
+
+What would change the advice:
+   The drone could continue the mission if the route kept more than 50 m from the zone.
+
+Confidence: high - the rule base and the other layers point the same way.
+
+Please confirm: go around the hazard. This is advice only; you remain in command.
+
+=== S13: Warm motor, medium BN risk - rules and ontology disagree ===
+LAND NOW.
+
+Why:
+ 1. The diagnosis points to an overheating motor (91 % likely). The safety knowledge base says this fault must be handled by the drone choosing to land now. That overrides the rule base, which had chosen to slow down and carry on.
+
+Stop forward flight and descend straight down.
+
+Why not just continue the mission?
+   Because the diagnosis shows an overheating motor.
+
+Why not fly back to base?
+   Because the diagnosis shows an overheating motor; flying any further is riskier than landing here.
+
+What would change the advice:
+   The drone could continue the mission if the fault diagnosis cleared.
+
+Confidence: medium - the rule base alone would have chosen to slow down and carry on; another layer overruled it.
+
+Please confirm: land now. This is advice only; you remain in command.
+
+=== S14: Anemometer missing ===
+SLOW DOWN AND CARRY ON AT 4 M/S.
+
+Why:
+ 1. The wind sensor is not reporting, so the system assumes strong wind and slows down.
+
+Recommended speed: 4 m/s, because the wind is strong and obstacles are far (keep control authority in gusts).
+
+Why not just continue the mission?
+   Because the wind is unknown.
+
+Why not return to base?
+   No safety limit is exceeded: battery, wind, obstacles, GPS and motor are all inside their limits.
+
+What would change the advice:
+   The drone could continue the mission if the wind sensor came back online.
+
+Missing information:
+   - wind speed: missing, assumed strong
+
+Confidence: low - information is missing, so the advice is a precaution, not a confirmed diagnosis.
+
+Please confirm: slow down and carry on. This is advice only; you remain in command.
+
+=== S15: GPS interference near the substation ===
+HOVER IN PLACE.
+
+Why:
+ 1. The diagnosis points to loss of the GPS signal (65 % likely). The safety knowledge base says this fault must be handled by the drone choosing to hover in place. That overrides the rule base, which had chosen to slow down and carry on.
+
+Stop forward flight (0 m/s) and hover until the situation is clear.
+
+Why not just continue the mission?
+   Because the diagnosis shows loss of the GPS signal.
+
+Why not land immediately?
+   Landing is not needed yet: the battery (84.9 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).
+
+Why not fly home?
+   Moving while the drone cannot see or locate itself reliably is riskier than hovering until the problem clears.
+
+What would change the advice:
+   The drone could continue the mission if the fault diagnosis cleared.
+
+Confidence: medium - the rule base alone would have chosen to slow down and carry on; another layer overruled it.
+
+Please confirm: hover in place. This is advice only; you remain in command.

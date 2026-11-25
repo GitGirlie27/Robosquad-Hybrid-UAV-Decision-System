@@ -1,0 +1,48 @@
+{
+  "evidence": {
+    "Vibration": "high",
+    "MotorTemp": "hot"
+  },
+  "exact": {
+    "low": 0.1313,
+    "medium": 0.2916,
+    "high": 0.5771
+  },
+  "rows": [
+    {
+      "n_samples": 100,
+      "lw_mae": 0.10277661509492904,
+      "rejection_mae": 0.030321959226056128
+    },
+    {
+      "n_samples": 300,
+      "lw_mae": 0.07709052743106726,
+      "rejection_mae": 0.015157273779927618
+    },
+    {
+      "n_samples": 1000,
+      "lw_mae": 0.0379262909554387,
+      "rejection_mae": 0.014323946834784478
+    },
+    {
+      "n_samples": 3000,
+      "lw_mae": 0.017334987521803468,
+      "rejection_mae": 0.007665205050270497
+    },
+    {
+      "n_samples": 10000,
+      "lw_mae": 0.01872714796150462,
+      "rejection_mae": 0.0038575367760937144
+    },
+    {
+      "n_samples": 30000,
+      "lw_mae": 0.005268210209133351,
+      "rejection_mae": 0.0016449264478125502
+    }
+  ],
+  "approx_inference": {
+    "low": 0.1322,
+    "medium": 0.2934,
+    "high": 0.5744
+  }
+}

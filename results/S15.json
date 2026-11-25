@@ -1,0 +1,236 @@
+{
+  "id": "S15",
+  "title": "GPS interference near the substation",
+  "expected": "hold",
+  "readings": {
+    "battery": 84.9,
+    "wind_speed": 2.8,
+    "obstacle_dist": 29.8,
+    "gps_hdop": 7.7,
+    "visibility": 9078.0,
+    "geofence_dist": 190.4,
+    "motor_temp": 42.0,
+    "drain_rate": 1.79,
+    "vibration": 0.39,
+    "position_drift": 3.48,
+    "person_detected": false,
+    "camera_obstacle": false,
+    "zone": null,
+    "position": [
+      3,
+      1
+    ]
+  },
+  "bn": {
+    "evidence": {
+      "Wind": "low",
+      "DrainRate": "normal",
+      "Vibration": "normal",
+      "MotorTemp": "normal",
+      "GPSQuality": "poor",
+      "PositionDrift": "high"
+    },
+    "unobserved": [],
+    "p_risk": {
+      "low": 0.3998,
+      "medium": 0.4499,
+      "high": 0.1503
+    },
+    "risk": "medium",
+    "p_motor_fault": 0.0007,
+    "p_gps_interference": 0.6538
+  },
+  "ontology": {
+    "faults": [
+      {
+        "fault": "GPSLossFault",
+        "recovery": [
+          "HoldPosition"
+        ],
+        "critical": false,
+        "axiom": "GPSLossFault \u2291 \u2203recoveredBy.HoldPosition",
+        "evidence": "P(GPSInterference)=0.65"
+      }
+    ],
+    "zone_hazards": [],
+    "nofly": [
+      "zone_airfield",
+      "zone_substation"
+    ]
+  },
+  "fuzzy": {
+    "speed": 10.92,
+    "inputs_used": {
+      "wind": 2.8,
+      "battery": 84.9,
+      "obstacle": 29.8
+    },
+    "substituted": [],
+    "fired": [
+      {
+        "rule": "F9",
+        "strength": 1.0,
+        "then": "fast",
+        "if": "wind is calm AND obstacle is far AND battery is high",
+        "why": "nominal cruise"
+      }
+    ]
+  },
+  "rules": {
+    "decision": "slow_down",
+    "facts_used": [
+      "action_priority([land_now,return_home,hold,reroute,slow_down,continue])",
+      "not recommend(land_now)",
+      "not recommend(return_home)",
+      "not recommend(hold)",
+      "not recommend(reroute)",
+      "reading(gps_hdop,7.7)",
+      "threshold(poor_gps_hdop,5)"
+    ],
+    "fired_rules": [
+      "r45",
+      "r32",
+      "r35",
+      "r38",
+      "r9"
+    ],
+    "landing_mode": "vertical_descent",
+    "missing_sensors": [],
+    "recommendations": [
+      "slow_down"
+    ],
+    "speed": "reduced",
+    "speed_exceptions": [
+      "poor_gps",
+      "medium_risk"
+    ],
+    "facts": [
+      "reading(battery, 84.9)",
+      "reading(wind_speed, 2.8)",
+      "reading(obstacle_dist, 29.8)",
+      "reading(gps_hdop, 7.7)",
+      "reading(visibility, 9078.0)",
+      "reading(geofence_dist, 190.4)",
+      "reading(motor_temp, 42.0)",
+      "nofly_zone(zone_airfield)",
+      "nofly_zone(zone_substation)",
+      "bn_risk(medium)",
+      "bn_motor_fault(0.0007)",
+      "return_need(16.7)"
+    ]
+  },
+  "rule_explanation": "WHY decision = slow_down\n  [r45] decision(slow_down)\n    fact: action_priority([land_now,return_home,hold,reroute,slow_down,continue])\n    not provable (NAF): recommend(land_now)\n    not provable (NAF): recommend(return_home)\n    not provable (NAF): recommend(hold)\n    not provable (NAF): recommend(reroute)\n    [r32] recommend(slow_down)\n      [r35] speed(reduced)\n        [r38] speed_exception(poor_gps)\n          [r9] poor_gps\n            fact: reading(gps_hdop,7.7)\n            fact: threshold(poor_gps_hdop,5)\n            test: 7.7>5\n",
+  "plan": {
+    "problem_file": "D:\\krr_project\\pddl\\generated\\S15_mission.pddl",
+    "solvable": true,
+    "plan": [
+      "fly uav1 zone_forest zone_base l5 l4",
+      "pick-pod uav1 pod_a zone_base",
+      "fly uav1 zone_base zone_solar l4 l3",
+      "inspect uav1 panel_row_3 zone_solar l3 l2",
+      "fly uav1 zone_solar zone_base l2 l1",
+      "hand-over-data uav1 panel_row_3 zone_base",
+      "charge uav1 zone_base l1 l6",
+      "fly uav1 zone_base zone_forest l6 l5",
+      "fly uav1 zone_forest zone_windfarm l5 l4",
+      "inspect uav1 turbine_07 zone_windfarm l4 l3",
+      "place-pod uav1 pod_a zone_windfarm",
+      "fly uav1 zone_windfarm zone_forest l3 l2",
+      "fly uav1 zone_forest zone_base l2 l1",
+      "hand-over-data uav1 turbine_07 zone_base"
+    ],
+    "length": 14,
+    "start": "zone_forest",
+    "goal": "full_mission",
+    "battery_level": 5,
+    "charger": true
+  },
+  "final_plan": null,
+  "resolution": {
+    "decision": "hold",
+    "speed": 0.0,
+    "conflicts": [
+      {
+        "cid": "C1",
+        "layers": [
+          "ontology",
+          "rules"
+        ],
+        "description": "Diagnosed fault GPSLossFault (BN evidence: P(GPSInterference)=0.65) requires 'hold' by axiom GPSLossFault \u2291 \u2203recoveredBy.HoldPosition, but the rule base chose 'slow_down'.",
+        "resolution": "Ontology recovery axiom for a diagnosed fault outranks a rule-base default.",
+        "precedence": "P1",
+        "action_after": "hold"
+      }
+    ],
+    "rejected_override": null
+  },
+  "decision": "hold",
+  "speed": 0.0,
+  "landing_mode": "vertical_descent",
+  "trajectory": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ]
+  ],
+  "explanation": "DECISION: HOLD at 0.0 m/s  (advisory - supervisor confirms)\n- Rule base: decision 'slow_down' via rules r45, r32, r35, r38, r9; all recommendations ['slow_down']; speed reduced (exceptions: poor_gps, medium_risk)\n- Bayesian net: P(FlightRisk)= low 0.40 / medium 0.45 / high 0.15 -> risk 'medium'; P(MotorFault)=0.00; evidence {'Wind': 'low', 'DrainRate': 'normal', 'Vibration': 'normal', 'MotorTemp': 'normal', 'GPSQuality': 'poor', 'PositionDrift': 'high'}\n- Ontology: diagnosed GPSLossFault -> axiom GPSLossFault \u2291 \u2203recoveredBy.HoldPosition\n- Fuzzy: 10.92 m/s; strongest rule F9 (IF wind is calm AND obstacle is far AND battery is high THEN fast, strength 1.0)\n- Planner (full_mission): 14-step plan computed for the rule decision, discarded because the final action is 'hold'\n- CONFLICT C1 [ontology vs rules, P1]: Diagnosed fault GPSLossFault (BN evidence: P(GPSInterference)=0.65) requires 'hold' by axiom GPSLossFault \u2291 \u2203recoveredBy.HoldPosition, but the rule base chose 'slow_down'. => Ontology recovery axiom for a diagnosed fault outranks a rule-base default.",
+  "plain": {
+    "headline": "Hover in place.",
+    "action": "hold",
+    "reasons": [
+      {
+        "text": "The diagnosis points to loss of the GPS signal (65 % likely). The safety knowledge base says this fault must be handled by the drone choosing to hover in place. That overrides the rule base, which had chosen to slow down and carry on.",
+        "short": "the diagnosis shows loss of the GPS signal",
+        "tag": "of the GPS signal 65 %",
+        "anchor": "uav",
+        "counterfactual": "the fault diagnosis cleared",
+        "layer": "ontology + risk model",
+        "refs": [
+          "C1"
+        ],
+        "n": 1
+      }
+    ],
+    "speed": "Stop forward flight (0 m/s) and hover until the situation is clear.",
+    "why_not": [
+      {
+        "q": "Why not just continue the mission?",
+        "a": "Because the diagnosis shows loss of the GPS signal."
+      },
+      {
+        "q": "Why not land immediately?",
+        "a": "Landing is not needed yet: the battery (84.9 %) is above the 15 % emergency level and a motor fault is unlikely (0 %)."
+      },
+      {
+        "q": "Why not fly home?",
+        "a": "Moving while the drone cannot see or locate itself reliably is riskier than hovering until the problem clears."
+      }
+    ],
+    "what_if": "The drone could continue the mission if the fault diagnosis cleared.",
+    "missing": [],
+    "confidence": {
+      "level": "medium",
+      "why": "the rule base alone would have chosen to slow down and carry on; another layer overruled it",
+      "votes": {
+        "rule base": "slow_down",
+        "risk model": "slow_down",
+        "knowledge base": "hold",
+        "planner": "plan found"
+      }
+    },
+    "ask": "Please confirm: hover in place. This is advice only; you remain in command."
+  },
+  "plain_text": "HOVER IN PLACE.\n\nWhy:\n 1. The diagnosis points to loss of the GPS signal (65 % likely). The safety knowledge base says this fault must be handled by the drone choosing to hover in place. That overrides the rule base, which had chosen to slow down and carry on.\n\nStop forward flight (0 m/s) and hover until the situation is clear.\n\nWhy not just continue the mission?\n   Because the diagnosis shows loss of the GPS signal.\n\nWhy not land immediately?\n   Landing is not needed yet: the battery (84.9 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).\n\nWhy not fly home?\n   Moving while the drone cannot see or locate itself reliably is riskier than hovering until the problem clears.\n\nWhat would change the advice:\n   The drone could continue the mission if the fault diagnosis cleared.\n\nConfidence: medium - the rule base alone would have chosen to slow down and carry on; another layer overruled it.\n\nPlease confirm: hover in place. This is advice only; you remain in command."
+}

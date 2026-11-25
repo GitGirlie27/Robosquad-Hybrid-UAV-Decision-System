@@ -1,0 +1,231 @@
+{
+  "id": "S12",
+  "title": "Approaching the substation no-fly zone",
+  "expected": "reroute",
+  "readings": {
+    "battery": 80.2,
+    "wind_speed": 2.7,
+    "obstacle_dist": 30.2,
+    "gps_hdop": 0.7,
+    "visibility": 8870.0,
+    "geofence_dist": 35.4,
+    "motor_temp": 40.1,
+    "drain_rate": 1.58,
+    "vibration": 0.37,
+    "position_drift": 0.98,
+    "person_detected": false,
+    "camera_obstacle": false,
+    "zone": null,
+    "position": [
+      4,
+      4
+    ]
+  },
+  "bn": {
+    "evidence": {
+      "Wind": "low",
+      "DrainRate": "normal",
+      "Vibration": "normal",
+      "MotorTemp": "normal",
+      "GPSQuality": "good",
+      "PositionDrift": "low"
+    },
+    "unobserved": [],
+    "p_risk": {
+      "low": 0.8995,
+      "medium": 0.0802,
+      "high": 0.0203
+    },
+    "risk": "low",
+    "p_motor_fault": 0.0007,
+    "p_gps_interference": 0.0172
+  },
+  "ontology": {
+    "faults": [],
+    "zone_hazards": [],
+    "nofly": [
+      "zone_airfield",
+      "zone_substation"
+    ]
+  },
+  "fuzzy": {
+    "speed": 10.92,
+    "inputs_used": {
+      "wind": 2.7,
+      "battery": 80.2,
+      "obstacle": 30.0
+    },
+    "substituted": [],
+    "fired": [
+      {
+        "rule": "F9",
+        "strength": 1.0,
+        "then": "fast",
+        "if": "wind is calm AND obstacle is far AND battery is high",
+        "why": "nominal cruise"
+      }
+    ]
+  },
+  "rules": {
+    "decision": "reroute",
+    "facts_used": [
+      "action_priority([land_now,return_home,hold,reroute,slow_down,continue])",
+      "not recommend(land_now)",
+      "not recommend(return_home)",
+      "not recommend(hold)",
+      "reading(geofence_dist,35.4)",
+      "threshold(geofence_warn,50)",
+      "not in_nofly"
+    ],
+    "fired_rules": [
+      "r45",
+      "r31",
+      "r13"
+    ],
+    "landing_mode": "vertical_descent",
+    "missing_sensors": [],
+    "recommendations": [
+      "reroute",
+      "slow_down"
+    ],
+    "speed": "reduced",
+    "speed_exceptions": [
+      "near_nofly"
+    ],
+    "facts": [
+      "reading(battery, 80.2)",
+      "reading(wind_speed, 2.7)",
+      "reading(obstacle_dist, 30.2)",
+      "reading(gps_hdop, 0.7)",
+      "reading(visibility, 8870.0)",
+      "reading(geofence_dist, 35.4)",
+      "reading(motor_temp, 40.1)",
+      "nofly_zone(zone_airfield)",
+      "nofly_zone(zone_substation)",
+      "bn_risk(low)",
+      "bn_motor_fault(0.0007)",
+      "return_need(16.7)"
+    ]
+  },
+  "rule_explanation": "WHY decision = reroute\n  [r45] decision(reroute)\n    fact: action_priority([land_now,return_home,hold,reroute,slow_down,continue])\n    not provable (NAF): recommend(land_now)\n    not provable (NAF): recommend(return_home)\n    not provable (NAF): recommend(hold)\n    [r31] recommend(reroute)\n      [r13] near_nofly\n        fact: reading(geofence_dist,35.4)\n        fact: threshold(geofence_warn,50)\n        test: 35.4<50\n      not provable (NAF): in_nofly\n",
+  "plan": {
+    "problem_file": "D:\\krr_project\\pddl\\generated\\S12_mission.pddl",
+    "solvable": true,
+    "plan": [
+      "fly uav1 zone_forest zone_base l4 l3",
+      "pick-pod uav1 pod_a zone_base",
+      "fly uav1 zone_base zone_solar l3 l2",
+      "inspect uav1 panel_row_3 zone_solar l2 l1",
+      "fly uav1 zone_solar zone_base l1 l0",
+      "charge uav1 zone_base l0 l6",
+      "hand-over-data uav1 panel_row_3 zone_base",
+      "fly uav1 zone_base zone_forest l6 l5",
+      "fly uav1 zone_forest zone_windfarm l5 l4",
+      "inspect uav1 turbine_07 zone_windfarm l4 l3",
+      "place-pod uav1 pod_a zone_windfarm",
+      "fly uav1 zone_windfarm zone_forest l3 l2",
+      "fly uav1 zone_forest zone_base l2 l1",
+      "hand-over-data uav1 turbine_07 zone_base"
+    ],
+    "length": 14,
+    "start": "zone_forest",
+    "goal": "full_mission",
+    "battery_level": 4,
+    "charger": true
+  },
+  "final_plan": {
+    "problem_file": "D:\\krr_project\\pddl\\generated\\S12_mission.pddl",
+    "solvable": true,
+    "plan": [
+      "fly uav1 zone_forest zone_base l4 l3",
+      "pick-pod uav1 pod_a zone_base",
+      "fly uav1 zone_base zone_solar l3 l2",
+      "inspect uav1 panel_row_3 zone_solar l2 l1",
+      "fly uav1 zone_solar zone_base l1 l0",
+      "charge uav1 zone_base l0 l6",
+      "hand-over-data uav1 panel_row_3 zone_base",
+      "fly uav1 zone_base zone_forest l6 l5",
+      "fly uav1 zone_forest zone_windfarm l5 l4",
+      "inspect uav1 turbine_07 zone_windfarm l4 l3",
+      "place-pod uav1 pod_a zone_windfarm",
+      "fly uav1 zone_windfarm zone_forest l3 l2",
+      "fly uav1 zone_forest zone_base l2 l1",
+      "hand-over-data uav1 turbine_07 zone_base"
+    ],
+    "length": 14,
+    "start": "zone_forest",
+    "goal": "full_mission",
+    "battery_level": 4,
+    "charger": true
+  },
+  "resolution": {
+    "decision": "reroute",
+    "speed": 4.0,
+    "conflicts": [
+      {
+        "cid": "C7",
+        "layers": [
+          "fuzzy",
+          "rules"
+        ],
+        "description": "Fuzzy speed 10.92 m/s exceeds the 4.0 m/s cap for 'reroute'.",
+        "resolution": "Speed capped at 4.0 m/s.",
+        "precedence": "P7",
+        "action_after": "reroute"
+      }
+    ],
+    "rejected_override": null
+  },
+  "decision": "reroute",
+  "speed": 4.0,
+  "landing_mode": "vertical_descent",
+  "trajectory": [
+    [
+      4,
+      4
+    ]
+  ],
+  "explanation": "DECISION: REROUTE at 4.0 m/s  (advisory - supervisor confirms)\n- Rule base: decision 'reroute' via rules r45, r31, r13; all recommendations ['reroute', 'slow_down']; speed reduced (exceptions: near_nofly)\n- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -> risk 'low'; P(MotorFault)=0.00; evidence {'Wind': 'low', 'DrainRate': 'normal', 'Vibration': 'normal', 'MotorTemp': 'normal', 'GPSQuality': 'good', 'PositionDrift': 'low'}\n- Fuzzy: 10.92 m/s; strongest rule F9 (IF wind is calm AND obstacle is far AND battery is high THEN fast, strength 1.0)\n- Planner (full_mission): 14-step plan: fly uav1 zone_forest zone_base l4 l3; pick-pod uav1 pod_a zone_base; fly uav1 zone_base zone_solar l3 l2; inspect uav1 panel_row_3 zone_solar l2 l1; fly uav1 zone_solar zone_base l1 l0; charge uav1 zone_base l0 l6; hand-over-data uav1 panel_row_3 zone_base; fly uav1 zone_base zone_forest l6 l5; fly uav1 zone_forest zone_windfarm l5 l4; inspect uav1 turbine_07 zone_windfarm l4 l3; place-pod uav1 pod_a zone_windfarm; fly uav1 zone_windfarm zone_forest l3 l2; fly uav1 zone_forest zone_base l2 l1; hand-over-data uav1 turbine_07 zone_base\n- CONFLICT C7 [fuzzy vs rules, P7]: Fuzzy speed 10.92 m/s exceeds the 4.0 m/s cap for 'reroute'. => Speed capped at 4.0 m/s.",
+  "plain": {
+    "headline": "Go around the hazard at 4 m/s.",
+    "action": "reroute",
+    "reasons": [
+      {
+        "text": "The drone is 35 m from a no-fly zone, inside the 50 m safety buffer.",
+        "short": "it is too close to a no-fly zone",
+        "tag": "no-fly zone 35 m",
+        "anchor": "nofly",
+        "counterfactual": "the route kept more than 50 m from the zone",
+        "layer": "rules",
+        "refs": [
+          "r31"
+        ],
+        "n": 1
+      }
+    ],
+    "speed": "Recommended speed: 4 m/s, because the wind is calm and obstacles are far and the battery is high (nominal cruise); capped at 4 m/s for this manoeuvre.",
+    "why_not": [
+      {
+        "q": "Why not just continue the mission?",
+        "a": "Because it is too close to a no-fly zone."
+      },
+      {
+        "q": "Why not land immediately?",
+        "a": "Landing is not needed yet: the battery (80.2 %) is above the 15 % emergency level and a motor fault is unlikely (0 %)."
+      }
+    ],
+    "what_if": "The drone could continue the mission if the route kept more than 50 m from the zone.",
+    "missing": [],
+    "confidence": {
+      "level": "high",
+      "why": "the rule base and the other layers point the same way",
+      "votes": {
+        "rule base": "reroute",
+        "risk model": "continue",
+        "planner": "plan found"
+      }
+    },
+    "ask": "Please confirm: go around the hazard. This is advice only; you remain in command."
+  },
+  "plain_text": "GO AROUND THE HAZARD AT 4 M/S.\n\nWhy:\n 1. The drone is 35 m from a no-fly zone, inside the 50 m safety buffer.\n\nRecommended speed: 4 m/s, because the wind is calm and obstacles are far and the battery is high (nominal cruise); capped at 4 m/s for this manoeuvre.\n\nWhy not just continue the mission?\n   Because it is too close to a no-fly zone.\n\nWhy not land immediately?\n   Landing is not needed yet: the battery (80.2 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).\n\nWhat would change the advice:\n   The drone could continue the mission if the route kept more than 50 m from the zone.\n\nConfidence: high - the rule base and the other layers point the same way.\n\nPlease confirm: go around the hazard. This is advice only; you remain in command."
+}

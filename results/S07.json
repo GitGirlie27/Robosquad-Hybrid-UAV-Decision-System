@@ -1,0 +1,200 @@
+{
+  "id": "S07",
+  "title": "Motor overheating with high diagnosed risk",
+  "expected": "land_now",
+  "readings": {
+    "battery": 75.8,
+    "wind_speed": 6.4,
+    "obstacle_dist": 29.9,
+    "gps_hdop": 1.1,
+    "visibility": 8915.0,
+    "geofence_dist": 215.1,
+    "motor_temp": 87.3,
+    "drain_rate": 4.16,
+    "vibration": 1.18,
+    "position_drift": 2.38,
+    "person_detected": false,
+    "camera_obstacle": false,
+    "zone": null,
+    "position": [
+      2,
+      1
+    ]
+  },
+  "bn": {
+    "evidence": {
+      "Wind": "low",
+      "DrainRate": "high",
+      "Vibration": "high",
+      "MotorTemp": "hot",
+      "GPSQuality": "good",
+      "PositionDrift": "low"
+    },
+    "unobserved": [],
+    "p_risk": {
+      "low": 0.0527,
+      "medium": 0.3006,
+      "high": 0.6467
+    },
+    "risk": "high",
+    "p_motor_fault": 0.994,
+    "p_gps_interference": 0.0172
+  },
+  "ontology": {
+    "faults": [
+      {
+        "fault": "MotorOverheatFault",
+        "recovery": [
+          "LandImmediately"
+        ],
+        "critical": true,
+        "axiom": "MotorOverheatFault \u2291 \u2203recoveredBy.LandImmediately",
+        "evidence": "P(MotorFault)=0.99"
+      }
+    ],
+    "zone_hazards": [],
+    "nofly": [
+      "zone_airfield",
+      "zone_substation"
+    ]
+  },
+  "fuzzy": {
+    "speed": 7.5,
+    "inputs_used": {
+      "wind": 6.4,
+      "battery": 75.8,
+      "obstacle": 29.9
+    },
+    "substituted": [],
+    "fired": [
+      {
+        "rule": "F6",
+        "strength": 0.79,
+        "then": "moderate",
+        "if": "wind is moderate AND obstacle is far AND battery is high",
+        "why": "moderate wind, open air"
+      }
+    ]
+  },
+  "rules": {
+    "decision": "land_now",
+    "facts_used": [
+      "action_priority([land_now,return_home,hold,reroute,slow_down,continue])",
+      "reading(motor_temp,87.3)",
+      "threshold(motor_hot,80)",
+      "bn_risk(high)"
+    ],
+    "fired_rules": [
+      "r45",
+      "r21",
+      "r14",
+      "r16"
+    ],
+    "landing_mode": "vertical_descent",
+    "missing_sensors": [],
+    "recommendations": [
+      "land_now",
+      "return_home",
+      "slow_down"
+    ],
+    "speed": "reduced",
+    "speed_exceptions": [
+      "moderate_wind"
+    ],
+    "facts": [
+      "reading(battery, 75.8)",
+      "reading(wind_speed, 6.4)",
+      "reading(obstacle_dist, 29.9)",
+      "reading(gps_hdop, 1.1)",
+      "reading(visibility, 8915.0)",
+      "reading(geofence_dist, 215.1)",
+      "reading(motor_temp, 87.3)",
+      "nofly_zone(zone_airfield)",
+      "nofly_zone(zone_substation)",
+      "bn_risk(high)",
+      "bn_motor_fault(0.994)",
+      "return_need(16.7)"
+    ]
+  },
+  "rule_explanation": "WHY decision = land_now\n  [r45] decision(land_now)\n    fact: action_priority([land_now,return_home,hold,reroute,slow_down,continue])\n    [r21] recommend(land_now)\n      [r14] motor_overheat\n        fact: reading(motor_temp,87.3)\n        fact: threshold(motor_hot,80)\n        test: 87.3>80\n      [r16] high_risk\n        fact: bn_risk(high)\n",
+  "plan": null,
+  "final_plan": null,
+  "resolution": {
+    "decision": "land_now",
+    "speed": 0.0,
+    "conflicts": [],
+    "rejected_override": null
+  },
+  "decision": "land_now",
+  "speed": 0.0,
+  "landing_mode": "vertical_descent",
+  "trajectory": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      1
+    ]
+  ],
+  "explanation": "DECISION: LAND_NOW at 0.0 m/s  (advisory - supervisor confirms)\n  landing mode: vertical_descent\n- Rule base: decision 'land_now' via rules r45, r21, r14, r16; all recommendations ['land_now', 'return_home', 'slow_down']; speed reduced (exceptions: moderate_wind)\n- Bayesian net: P(FlightRisk)= low 0.05 / medium 0.30 / high 0.65 -> risk 'high'; P(MotorFault)=0.99; evidence {'Wind': 'low', 'DrainRate': 'high', 'Vibration': 'high', 'MotorTemp': 'hot', 'GPSQuality': 'good', 'PositionDrift': 'low'}\n- Ontology: diagnosed MotorOverheatFault -> axiom MotorOverheatFault \u2291 \u2203recoveredBy.LandImmediately (CriticalFault)\n- Fuzzy: 7.5 m/s; strongest rule F6 (IF wind is moderate AND obstacle is far AND battery is high THEN moderate, strength 0.79)",
+  "plain": {
+    "headline": "Land now.",
+    "action": "land_now",
+    "reasons": [
+      {
+        "text": "Motor temperature is 87.3 \u00b0C, above the 80 \u00b0C limit.",
+        "short": "the motor is overheating",
+        "tag": "motor 87.3 \u00b0C",
+        "anchor": "uav",
+        "counterfactual": "the motor cooled down",
+        "layer": "rules",
+        "refs": [
+          "r14"
+        ],
+        "n": 1
+      },
+      {
+        "text": "The risk model rates this flight as high risk (65 % chance).",
+        "short": "the overall flight risk is high",
+        "tag": "risk high 65 %",
+        "anchor": "uav",
+        "counterfactual": "the symptoms (vibration, drift, battery drain) went back to normal",
+        "layer": "risk model",
+        "refs": [
+          "r16"
+        ],
+        "n": 2
+      }
+    ],
+    "speed": "Stop forward flight and descend straight down.",
+    "why_not": [
+      {
+        "q": "Why not just continue the mission?",
+        "a": "Because the motor is overheating."
+      },
+      {
+        "q": "Why not fly back to base?",
+        "a": "Because the motor is overheating; flying any further is riskier than landing here."
+      }
+    ],
+    "what_if": "The drone could continue the mission if the motor cooled down; and if the symptoms (vibration, drift, battery drain) went back to normal.",
+    "missing": [],
+    "confidence": {
+      "level": "high",
+      "why": "the rule base and the other layers point the same way",
+      "votes": {
+        "rule base": "land_now",
+        "risk model": "return_home",
+        "knowledge base": "land_now"
+      }
+    },
+    "ask": "Please confirm: land now. This is advice only; you remain in command."
+  },
+  "plain_text": "LAND NOW.\n\nWhy:\n 1. Motor temperature is 87.3 \u00b0C, above the 80 \u00b0C limit.\n 2. The risk model rates this flight as high risk (65 % chance).\n\nStop forward flight and descend straight down.\n\nWhy not just continue the mission?\n   Because the motor is overheating.\n\nWhy not fly back to base?\n   Because the motor is overheating; flying any further is riskier than landing here.\n\nWhat would change the advice:\n   The drone could continue the mission if the motor cooled down; and if the symptoms (vibration, drift, battery drain) went back to normal.\n\nConfidence: high - the rule base and the other layers point the same way.\n\nPlease confirm: land now. This is advice only; you remain in command."
+}

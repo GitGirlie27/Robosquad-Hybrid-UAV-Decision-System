@@ -1,0 +1,200 @@
+{
+  "id": "S03",
+  "title": "Wind above the airframe limit",
+  "expected": "return_home",
+  "readings": {
+    "battery": 79.1,
+    "wind_speed": 11.3,
+    "obstacle_dist": 29.8,
+    "gps_hdop": 1.3,
+    "visibility": 9078.0,
+    "geofence_dist": 190.4,
+    "motor_temp": 42.0,
+    "drain_rate": 3.72,
+    "vibration": 0.73,
+    "position_drift": 3.1,
+    "person_detected": false,
+    "camera_obstacle": false,
+    "zone": null,
+    "position": [
+      3,
+      1
+    ]
+  },
+  "bn": {
+    "evidence": {
+      "Wind": "high",
+      "DrainRate": "high",
+      "Vibration": "high",
+      "MotorTemp": "normal",
+      "GPSQuality": "good",
+      "PositionDrift": "high"
+    },
+    "unobserved": [],
+    "p_risk": {
+      "low": 0.1403,
+      "medium": 0.4262,
+      "high": 0.4335
+    },
+    "risk": "high",
+    "p_motor_fault": 0.0745,
+    "p_gps_interference": 0.0172
+  },
+  "ontology": {
+    "faults": [],
+    "zone_hazards": [],
+    "nofly": [
+      "zone_airfield",
+      "zone_substation"
+    ]
+  },
+  "fuzzy": {
+    "speed": 4.0,
+    "inputs_used": {
+      "wind": 11.3,
+      "battery": 79.1,
+      "obstacle": 29.8
+    },
+    "substituted": [],
+    "fired": [
+      {
+        "rule": "F3",
+        "strength": 1.0,
+        "then": "slow",
+        "if": "wind is strong AND obstacle is far",
+        "why": "keep control authority in gusts"
+      }
+    ]
+  },
+  "rules": {
+    "decision": "return_home",
+    "facts_used": [
+      "action_priority([land_now,return_home,hold,reroute,slow_down,continue])",
+      "not recommend(land_now)",
+      "reading(wind_speed,11.3)",
+      "threshold(high_wind,10)"
+    ],
+    "fired_rules": [
+      "r45",
+      "r23",
+      "r3"
+    ],
+    "landing_mode": "vertical_descent",
+    "missing_sensors": [],
+    "recommendations": [
+      "return_home",
+      "continue"
+    ],
+    "speed": "nominal",
+    "speed_exceptions": [],
+    "facts": [
+      "reading(battery, 79.1)",
+      "reading(wind_speed, 11.3)",
+      "reading(obstacle_dist, 29.8)",
+      "reading(gps_hdop, 1.3)",
+      "reading(visibility, 9078.0)",
+      "reading(geofence_dist, 190.4)",
+      "reading(motor_temp, 42.0)",
+      "nofly_zone(zone_airfield)",
+      "nofly_zone(zone_substation)",
+      "bn_risk(high)",
+      "bn_motor_fault(0.0745)",
+      "return_need(16.7)"
+    ]
+  },
+  "rule_explanation": "WHY decision = return_home\n  [r45] decision(return_home)\n    fact: action_priority([land_now,return_home,hold,reroute,slow_down,continue])\n    not provable (NAF): recommend(land_now)\n    [r23] recommend(return_home)\n      [r3] high_wind\n        fact: reading(wind_speed,11.3)\n        fact: threshold(high_wind,10)\n        test: 11.3>=10\n",
+  "plan": {
+    "problem_file": "D:\\krr_project\\pddl\\generated\\S03_rth.pddl",
+    "solvable": true,
+    "plan": [
+      "fly uav1 zone_forest zone_base l4 l3"
+    ],
+    "length": 1,
+    "start": "zone_forest",
+    "goal": "return_home",
+    "battery_level": 4,
+    "charger": true
+  },
+  "final_plan": {
+    "problem_file": "D:\\krr_project\\pddl\\generated\\S03_rth.pddl",
+    "solvable": true,
+    "plan": [
+      "fly uav1 zone_forest zone_base l4 l3"
+    ],
+    "length": 1,
+    "start": "zone_forest",
+    "goal": "return_home",
+    "battery_level": 4,
+    "charger": true
+  },
+  "resolution": {
+    "decision": "return_home",
+    "speed": 4.0,
+    "conflicts": [],
+    "rejected_override": null
+  },
+  "decision": "return_home",
+  "speed": 4.0,
+  "landing_mode": "vertical_descent",
+  "trajectory": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ]
+  ],
+  "explanation": "DECISION: RETURN_HOME at 4.0 m/s  (advisory - supervisor confirms)\n- Rule base: decision 'return_home' via rules r45, r23, r3; all recommendations ['return_home', 'continue']; speed nominal\n- Bayesian net: P(FlightRisk)= low 0.14 / medium 0.43 / high 0.43 -> risk 'high'; P(MotorFault)=0.07; evidence {'Wind': 'high', 'DrainRate': 'high', 'Vibration': 'high', 'MotorTemp': 'normal', 'GPSQuality': 'good', 'PositionDrift': 'high'}\n- Fuzzy: 4.0 m/s; strongest rule F3 (IF wind is strong AND obstacle is far THEN slow, strength 1.0)\n- Planner (return_home): 1-step plan: fly uav1 zone_forest zone_base l4 l3",
+  "plain": {
+    "headline": "Return to base at 4 m/s.",
+    "action": "return_home",
+    "reasons": [
+      {
+        "text": "Wind is 11.3 m/s, above the 10 m/s limit this drone can safely fly in.",
+        "short": "the wind is above the safe limit",
+        "tag": "wind 11.3 m/s",
+        "anchor": "uav",
+        "counterfactual": "the wind dropped below 10 m/s",
+        "layer": "rules",
+        "refs": [
+          "r3"
+        ],
+        "n": 1
+      }
+    ],
+    "speed": "Recommended speed: 4 m/s, because the wind is strong and obstacles are far (keep control authority in gusts).",
+    "why_not": [
+      {
+        "q": "Why not just continue the mission?",
+        "a": "Because the wind is above the safe limit."
+      },
+      {
+        "q": "Why not land immediately?",
+        "a": "Landing is not needed yet: the battery (79.1 %) is above the 15 % emergency level and a motor fault is unlikely (7 %)."
+      }
+    ],
+    "what_if": "The drone could continue the mission if the wind dropped below 10 m/s.",
+    "missing": [],
+    "confidence": {
+      "level": "high",
+      "why": "the rule base and the other layers point the same way",
+      "votes": {
+        "rule base": "return_home",
+        "risk model": "return_home",
+        "planner": "plan found"
+      }
+    },
+    "ask": "Please confirm: return to base. This is advice only; you remain in command."
+  },
+  "plain_text": "RETURN TO BASE AT 4 M/S.\n\nWhy:\n 1. Wind is 11.3 m/s, above the 10 m/s limit this drone can safely fly in.\n\nRecommended speed: 4 m/s, because the wind is strong and obstacles are far (keep control authority in gusts).\n\nWhy not just continue the mission?\n   Because the wind is above the safe limit.\n\nWhy not land immediately?\n   Landing is not needed yet: the battery (79.1 %) is above the 15 % emergency level and a motor fault is unlikely (7 %).\n\nWhat would change the advice:\n   The drone could continue the mission if the wind dropped below 10 m/s.\n\nConfidence: high - the rule base and the other layers point the same way.\n\nPlease confirm: return to base. This is advice only; you remain in command."
+}

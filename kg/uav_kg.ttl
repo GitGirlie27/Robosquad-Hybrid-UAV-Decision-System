@@ -1,0 +1,58 @@
+@prefix :     <http://example.org/robomind/uav#> .
+@prefix kg:   <http://example.org/robomind/kg#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# RoboMind-UAV knowledge graph: zones, grid geometry, observations, mission logs.
+# All observation and log values are SYNTHETIC (generated for this coursework).
+
+# ---------- zone geometry on the 10x10 simulator grid (cell = 50 m) ----------
+:zone_base       kg:gridX 0 ; kg:gridY 0 ; kg:label "Home base / charging pad" .
+:zone_windfarm   kg:gridX 7 ; kg:gridY 2 ; kg:label "Wind farm, turbine 07" .
+:zone_solar      kg:gridX 2 ; kg:gridY 7 ; kg:label "Solar array row 3" .
+:zone_substation kg:gridX 5 ; kg:gridY 5 ; kg:label "Electrical substation" .
+:zone_village    kg:gridX 8 ; kg:gridY 8 ; kg:label "Village" .
+:zone_forest     kg:gridX 4 ; kg:gridY 1 ; kg:label "Forest strip" .
+:zone_airfield   kg:gridX 9 ; kg:gridY 5 ; kg:label "Light-aircraft airfield" .
+
+# adjacency used by the planner (substation and airfield edges are excluded by query)
+:zone_base     kg:adjacentTo :zone_forest , :zone_solar , :zone_substation .
+:zone_forest   kg:adjacentTo :zone_base , :zone_windfarm , :zone_substation .
+:zone_windfarm kg:adjacentTo :zone_forest , :zone_substation , :zone_airfield , :zone_village .
+:zone_solar    kg:adjacentTo :zone_base , :zone_substation , :zone_village .
+:zone_substation kg:adjacentTo :zone_base , :zone_forest , :zone_windfarm , :zone_solar , :zone_village .
+:zone_village  kg:adjacentTo :zone_windfarm , :zone_solar , :zone_substation .
+:zone_airfield kg:adjacentTo :zone_windfarm .
+
+# ---------- observations (synthetic) ----------
+kg:obs1 a :Observation ; :aboutRobot :uav1 ; :observedBy :anemo1 ; :observedProperty :WindSpeed_q ;
+    :hasValue "11.4"^^xsd:decimal ; kg:inZone :zone_windfarm ; :hasTimestamp "2026-10-02T09:14:00"^^xsd:dateTime .
+kg:obs2 a :Observation ; :aboutRobot :uav1 ; :observedBy :anemo1 ; :observedProperty :WindSpeed_q ;
+    :hasValue "4.2"^^xsd:decimal ; kg:inZone :zone_solar ; :hasTimestamp "2026-10-02T10:02:00"^^xsd:dateTime .
+kg:obs3 a :Observation ; :aboutRobot :uav1 ; :observedBy :batmon1 ; :observedProperty :ChargeLevel_q ;
+    :hasValue "64.0"^^xsd:decimal ; kg:inZone :zone_windfarm ; :hasTimestamp "2026-10-02T09:15:00"^^xsd:dateTime .
+kg:obs4 a :Observation ; :aboutRobot :uav2 ; :observedBy :mtemp2 ; :observedProperty :Temperature_q ;
+    :hasValue "87.5"^^xsd:decimal ; kg:inZone :zone_forest ; :hasTimestamp "2026-10-03T14:40:00"^^xsd:dateTime .
+kg:obs5 a :Observation ; :aboutRobot :uav2 ; :observedBy :batmon2 ; :observedProperty :ChargeLevel_q ;
+    :hasValue "22.5"^^xsd:decimal ; kg:inZone :zone_forest ; :hasTimestamp "2026-10-03T14:41:00"^^xsd:dateTime .
+kg:obs6 a :Observation ; :aboutRobot :uav1 ; :observedBy :lidar1 ; :observedProperty :Distance_q ;
+    :hasValue "3.1"^^xsd:decimal ; kg:inZone :zone_forest ; :hasTimestamp "2026-10-02T08:58:00"^^xsd:dateTime ;
+    kg:detectedObject :tree_17 .
+kg:obs7 a :Observation ; :aboutRobot :uav1 ; :observedBy :anemo1 ; :observedProperty :WindSpeed_q ;
+    :hasValue "9.1"^^xsd:decimal ; kg:inZone :zone_windfarm ; :hasTimestamp "2026-10-04T11:30:00"^^xsd:dateTime .
+
+:WindSpeed_q a :WindSpeed . :ChargeLevel_q a :ChargeLevel . :Temperature_q a :Temperature . :Distance_q a :Distance .
+:tree_17 a :Tree ; :locatedIn :zone_forest .
+
+# ---------- mission logs (synthetic) ----------
+kg:log1 a :MissionLog ; kg:robot :uav1 ; kg:task :task_inspect_turbine ; kg:outcome "aborted" ;
+    kg:decision "return_home" ; kg:reason "wind 11.4 m/s above tolerance" ; kg:date "2026-10-02"^^xsd:date .
+kg:log2 a :MissionLog ; kg:robot :uav1 ; kg:task :task_inspect_solar ; kg:outcome "completed" ;
+    kg:decision "continue" ; kg:reason "nominal conditions" ; kg:date "2026-10-02"^^xsd:date .
+kg:log3 a :MissionLog ; kg:robot :uav2 ; kg:task :task_inspect_solar ; kg:outcome "aborted" ;
+    kg:decision "land_now" ; kg:reason "motor overheat 87.5 C" ; kg:date "2026-10-03"^^xsd:date .
+kg:log4 a :MissionLog ; kg:robot :uav1 ; kg:task :task_drop_pod ; kg:outcome "completed" ;
+    kg:decision "reroute" ; kg:reason "tree at 3.1 m in forest strip" ; kg:date "2026-10-02"^^xsd:date .
+kg:log5 a :MissionLog ; kg:robot :uav1 ; kg:task :task_inspect_turbine ; kg:outcome "completed" ;
+    kg:decision "slow_down" ; kg:reason "moderate wind 9.1 m/s" ; kg:date "2026-10-04"^^xsd:date .

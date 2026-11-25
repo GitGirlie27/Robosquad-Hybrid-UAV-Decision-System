@@ -1,0 +1,6 @@
+# CQ7: For each hazardous zone, what is the hazard, its severity and the mitigating action?
+PREFIX :  <http://example.org/robomind/uav#>
+SELECT ?zone ?hazard ?severity ?action WHERE {
+  ?zone :hasHazard ?hazard . ?hazard :severity ?severity .
+  OPTIONAL { ?action :mitigates ?hazard }
+} ORDER BY DESC(?severity)

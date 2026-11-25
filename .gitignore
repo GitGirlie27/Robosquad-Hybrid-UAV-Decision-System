@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+pddl/generated/
+.pytest_cache/
+
+# generated scratch
+results/video_build/
+.pytest_cache/

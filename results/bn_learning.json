@@ -1,0 +1,27 @@
+{
+  "query": "P(MotorFault=yes | Vibration=high, MotorTemp=hot)",
+  "true": 0.9081,
+  "rows": [
+    {
+      "n": 30,
+      "mle_p_fault": 1.0,
+      "mle_p_motorfault_prior": 0.0333,
+      "bayes_bdeu_p_fault": 0.8338,
+      "bayes_bdeu_p_motorfault_prior": 0.15
+    },
+    {
+      "n": 200,
+      "mle_p_fault": 0.9226,
+      "mle_p_motorfault_prior": 0.09,
+      "bayes_bdeu_p_fault": 0.8971,
+      "bayes_bdeu_p_motorfault_prior": 0.1095
+    },
+    {
+      "n": 5000,
+      "mle_p_fault": 0.9221,
+      "mle_p_motorfault_prior": 0.0528,
+      "bayes_bdeu_p_fault": 0.9208,
+      "bayes_bdeu_p_motorfault_prior": 0.0537
+    }
+  ]
+}

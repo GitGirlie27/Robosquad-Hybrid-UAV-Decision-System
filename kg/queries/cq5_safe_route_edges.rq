@@ -1,0 +1,8 @@
+# CQ5: Which zone-to-zone edges are flyable (neither end is a no-fly zone)?
+PREFIX :     <http://example.org/robomind/uav#>
+PREFIX kg:   <http://example.org/robomind/kg#>
+SELECT ?from ?to WHERE {
+  ?from kg:adjacentTo ?to .
+  FILTER NOT EXISTS { ?from :hasRegulation/a :FlightProhibition }
+  FILTER NOT EXISTS { ?to   :hasRegulation/a :FlightProhibition }
+} ORDER BY ?from ?to

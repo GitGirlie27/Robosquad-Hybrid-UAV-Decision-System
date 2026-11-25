@@ -1,0 +1,46 @@
+[
+  {
+    "X": "Wind",
+    "Y": "GPSInterference",
+    "given": [],
+    "d_separated": true
+  },
+  {
+    "X": "Wind",
+    "Y": "GPSInterference",
+    "given": [
+      "PositionDrift"
+    ],
+    "d_separated": false
+  },
+  {
+    "X": "MotorFault",
+    "Y": "PositionDrift",
+    "given": [],
+    "d_separated": true
+  },
+  {
+    "X": "MotorFault",
+    "Y": "PositionDrift",
+    "given": [
+      "Vibration"
+    ],
+    "d_separated": false
+  },
+  {
+    "X": "MotorFault",
+    "Y": "FlightRisk",
+    "given": [
+      "DrainRate"
+    ],
+    "d_separated": false
+  },
+  {
+    "X": "BatteryAge",
+    "Y": "FlightRisk",
+    "given": [
+      "DrainRate"
+    ],
+    "d_separated": false
+  }
+]

@@ -1,0 +1,254 @@
+@prefix :     <http://example.org/robomind/uav#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dc:   <http://purl.org/dc/elements/1.1/> .
+
+#################################################################
+#  RoboMind-UAV ontology (TBox + ABox)
+#  Open in Protégé 5.6+, run Reasoner > HermiT (or Pellet).
+#  Expected inferences that are NOT asserted:
+#   (I1) AirportControlZone  ⊑ NoFlyZone              (TBox, via defined class)
+#   (I2) ThermalCamera       ⊑ HeatSensingDevice       (TBox, via defined class)
+#   (I3) MotorOverheatFault  ⊑ CriticalFault           (TBox, via defined class)
+#   (I4) uav1 : InspectionCapableUAV                   (ABox classification)
+#   (I5) zone_substation : NoFlyZone                   (ABox classification)
+#   (I6) uav2 : LowBatteryUAV                          (ABox, datatype facet)
+#   (I7) uav2 : FaultyRobot                            (ABox classification)
+#################################################################
+
+<http://example.org/robomind/uav> a owl:Ontology ;
+    dc:title "RoboMind-UAV: hybrid decision ontology for a quadrotor inspection UAV" ;
+    rdfs:comment "Team-authored ontology. Terms for sensor/observation follow the spirit of W3C SOSA/SSN; robot concepts inspired by IEEE 1872-2015 (CORA). No external ontology is imported." .
+
+########################  Object properties  ########################
+:hasComponent   a owl:ObjectProperty ; rdfs:domain :Robot ; rdfs:range :Component .
+:hasSensor      a owl:ObjectProperty ; rdfs:subPropertyOf :hasComponent ; rdfs:range :Sensor .
+:hasActuator    a owl:ObjectProperty ; rdfs:subPropertyOf :hasComponent ; rdfs:range :Actuator .
+:hasCapability  a owl:ObjectProperty ; rdfs:domain :Robot ; rdfs:range :Capability .
+:hasFault       a owl:ObjectProperty ; rdfs:domain :Robot ; rdfs:range :Fault .
+:recoveredBy    a owl:ObjectProperty ; rdfs:domain :Fault ; rdfs:range :RecoveryAction .
+:measures       a owl:ObjectProperty ; rdfs:domain :Sensor ; rdfs:range :ObservableProperty .
+:locatedIn      a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:range :Zone .
+:hasRegulation  a owl:ObjectProperty ; rdfs:domain :Zone ; rdfs:range :Regulation .
+:hasHazard      a owl:ObjectProperty ; rdfs:domain :Zone ; rdfs:range :Hazard .
+:assignedTask   a owl:ObjectProperty ; rdfs:domain :Robot ; rdfs:range :Task .
+:targets        a owl:ObjectProperty ; rdfs:domain :Task ; rdfs:range :PhysicalObject .
+:mitigates      a owl:ObjectProperty ; rdfs:domain :RecoveryAction ; rdfs:range :Hazard .
+:observedBy     a owl:ObjectProperty ; rdfs:domain :Observation ; rdfs:range :Sensor .
+:observedProperty a owl:ObjectProperty ; rdfs:domain :Observation ; rdfs:range :ObservableProperty .
+:aboutRobot     a owl:ObjectProperty ; rdfs:domain :Observation ; rdfs:range :Robot .
+:requiresCapability a owl:ObjectProperty ; rdfs:domain :Task ; rdfs:range :Capability .
+
+########################  Data properties  ########################
+:batteryLevel   a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :UAV ; rdfs:range xsd:decimal ;
+    rdfs:comment "State of charge in percent." .
+:maxWindTolerance a owl:DatatypeProperty ; rdfs:domain :UAV ; rdfs:range xsd:decimal ;
+    rdfs:comment "Manufacturer wind limit, m/s." .
+:maxAltitude    a owl:DatatypeProperty ; rdfs:domain :Zone ; rdfs:range xsd:decimal ;
+    rdfs:comment "Maximum permitted altitude in metres (EU 2019/947 open category: 120 m)." .
+:hasValue       a owl:DatatypeProperty ; rdfs:domain :Observation ; rdfs:range xsd:decimal .
+:hasTimestamp   a owl:DatatypeProperty ; rdfs:domain :Observation ; rdfs:range xsd:dateTime .
+:severity       a owl:DatatypeProperty ; rdfs:domain :Hazard ; rdfs:range xsd:integer .
+
+########################  Class hierarchy (TBox)  ########################
+# --- Agents / robots
+:Robot              a owl:Class .
+:AerialRobot        a owl:Class ; rdfs:subClassOf :Robot .
+:UAV                a owl:Class ; rdfs:subClassOf :AerialRobot .
+:Quadrotor          a owl:Class ; rdfs:subClassOf :UAV ,
+                        [ a owl:Restriction ; owl:onProperty :hasActuator ; owl:minQualifiedCardinality "4"^^xsd:nonNegativeInteger ; owl:onClass :Propeller ] .
+:GroundRobot        a owl:Class ; rdfs:subClassOf :Robot .
+:Human              a owl:Class .
+:Supervisor         a owl:Class ; rdfs:subClassOf :Human .
+
+# --- Components
+:Component          a owl:Class .
+:Sensor             a owl:Class ; rdfs:subClassOf :Component .
+:Actuator           a owl:Class ; rdfs:subClassOf :Component .
+:GPSReceiver        a owl:Class ; rdfs:subClassOf :Sensor , [ a owl:Restriction ; owl:onProperty :measures ; owl:someValuesFrom :Position ] .
+:IMU                a owl:Class ; rdfs:subClassOf :Sensor , [ a owl:Restriction ; owl:onProperty :measures ; owl:someValuesFrom :Attitude ] .
+:Anemometer         a owl:Class ; rdfs:subClassOf :Sensor , [ a owl:Restriction ; owl:onProperty :measures ; owl:someValuesFrom :WindSpeed ] .
+:LiDAR              a owl:Class ; rdfs:subClassOf :Sensor , [ a owl:Restriction ; owl:onProperty :measures ; owl:someValuesFrom :Distance ] .
+:Camera             a owl:Class ; rdfs:subClassOf :Sensor .
+:RGBCamera          a owl:Class ; rdfs:subClassOf :Camera .
+:ThermalCamera      a owl:Class ; rdfs:subClassOf :Camera , [ a owl:Restriction ; owl:onProperty :measures ; owl:someValuesFrom :Temperature ] .
+:BatteryMonitor     a owl:Class ; rdfs:subClassOf :Sensor , [ a owl:Restriction ; owl:onProperty :measures ; owl:someValuesFrom :ChargeLevel ] .
+:MotorTempSensor    a owl:Class ; rdfs:subClassOf :Sensor , [ a owl:Restriction ; owl:onProperty :measures ; owl:someValuesFrom :Temperature ] .
+:Propeller          a owl:Class ; rdfs:subClassOf :Actuator .
+:Gimbal             a owl:Class ; rdfs:subClassOf :Actuator .
+:PayloadGripper     a owl:Class ; rdfs:subClassOf :Actuator .
+:Battery            a owl:Class ; rdfs:subClassOf :Component .
+
+# --- Observable properties
+:ObservableProperty a owl:Class .
+:Position           a owl:Class ; rdfs:subClassOf :ObservableProperty .
+:Attitude           a owl:Class ; rdfs:subClassOf :ObservableProperty .
+:WindSpeed          a owl:Class ; rdfs:subClassOf :ObservableProperty .
+:Distance           a owl:Class ; rdfs:subClassOf :ObservableProperty .
+:Temperature        a owl:Class ; rdfs:subClassOf :ObservableProperty .
+:ChargeLevel        a owl:Class ; rdfs:subClassOf :ObservableProperty .
+:Visibility         a owl:Class ; rdfs:subClassOf :ObservableProperty .
+
+# --- Capabilities
+:Capability         a owl:Class .
+:HoverCapability    a owl:Class ; rdfs:subClassOf :Capability .
+:ImagingCapability  a owl:Class ; rdfs:subClassOf :Capability .
+:PayloadDropCapability a owl:Class ; rdfs:subClassOf :Capability .
+:AutonomousReturnCapability a owl:Class ; rdfs:subClassOf :Capability .
+
+# --- Environment
+:Zone               a owl:Class .
+:InspectionSite     a owl:Class ; rdfs:subClassOf :Zone .
+:LandingZone        a owl:Class ; rdfs:subClassOf :Zone .
+:ChargingStation    a owl:Class ; rdfs:subClassOf :LandingZone .
+:PopulatedArea      a owl:Class ; rdfs:subClassOf :Zone .
+:AirportControlZone a owl:Class ; rdfs:subClassOf :Zone ,
+                        [ a owl:Restriction ; owl:onProperty :hasRegulation ; owl:someValuesFrom :FlightProhibition ] .
+:Regulation         a owl:Class .
+:FlightProhibition  a owl:Class ; rdfs:subClassOf :Regulation .
+:AltitudeLimit      a owl:Class ; rdfs:subClassOf :Regulation .
+:PhysicalObject     a owl:Class .
+:PowerLine          a owl:Class ; rdfs:subClassOf :PhysicalObject .
+:WindTurbine        a owl:Class ; rdfs:subClassOf :PhysicalObject .
+:SolarFarm          a owl:Class ; rdfs:subClassOf :PhysicalObject .
+:Tree               a owl:Class ; rdfs:subClassOf :PhysicalObject .
+:SensorPod          a owl:Class ; rdfs:subClassOf :PhysicalObject .
+
+# --- Tasks
+:Task               a owl:Class .
+:InspectionTask     a owl:Class ; rdfs:subClassOf :Task ,
+                        [ a owl:Restriction ; owl:onProperty :requiresCapability ; owl:someValuesFrom :ImagingCapability ] .
+:DeliveryTask       a owl:Class ; rdfs:subClassOf :Task .
+:ChargingTask       a owl:Class ; rdfs:subClassOf :Task .
+
+# --- Hazards
+:Hazard             a owl:Class .
+:WindHazard         a owl:Class ; rdfs:subClassOf :Hazard .
+:LowVisibilityHazard a owl:Class ; rdfs:subClassOf :Hazard .
+:ElectromagneticInterference a owl:Class ; rdfs:subClassOf :Hazard .
+:PeopleBelowHazard  a owl:Class ; rdfs:subClassOf :Hazard .
+:ObstacleHazard     a owl:Class ; rdfs:subClassOf :Hazard .
+
+# --- Faults and recovery
+:Fault              a owl:Class .
+:MotorFault         a owl:Class ; rdfs:subClassOf :Fault .
+:MotorOverheatFault a owl:Class ; rdfs:subClassOf :MotorFault ,
+                        [ a owl:Restriction ; owl:onProperty :recoveredBy ; owl:someValuesFrom :LandImmediately ] .
+:GPSLossFault       a owl:Class ; rdfs:subClassOf :Fault ,
+                        [ a owl:Restriction ; owl:onProperty :recoveredBy ; owl:someValuesFrom :HoldPosition ] .
+:BatteryDegradationFault a owl:Class ; rdfs:subClassOf :Fault ,
+                        [ a owl:Restriction ; owl:onProperty :recoveredBy ; owl:someValuesFrom :ReturnToHome ] .
+:SensorDropoutFault a owl:Class ; rdfs:subClassOf :Fault ,
+                        [ a owl:Restriction ; owl:onProperty :recoveredBy ; owl:someValuesFrom :HoldPosition ] .
+:RecoveryAction     a owl:Class .
+:LandImmediately    a owl:Class ; rdfs:subClassOf :RecoveryAction .
+:ReturnToHome       a owl:Class ; rdfs:subClassOf :RecoveryAction .
+:HoldPosition       a owl:Class ; rdfs:subClassOf :RecoveryAction .
+:Reroute            a owl:Class ; rdfs:subClassOf :RecoveryAction .
+:ReduceSpeed        a owl:Class ; rdfs:subClassOf :RecoveryAction .
+
+# --- Observations / logs
+:Observation        a owl:Class .
+:MissionLog         a owl:Class .
+
+########################  Defined classes (equivalences)  ########################
+:NoFlyZone a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :Zone
+        [ a owl:Restriction ; owl:onProperty :hasRegulation ; owl:someValuesFrom :FlightProhibition ] ) ] .
+
+:HeatSensingDevice a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :Sensor
+        [ a owl:Restriction ; owl:onProperty :measures ; owl:someValuesFrom :Temperature ] ) ] .
+
+:CriticalFault a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :Fault
+        [ a owl:Restriction ; owl:onProperty :recoveredBy ; owl:someValuesFrom :LandImmediately ] ) ] .
+
+:InspectionCapableUAV a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :UAV
+        [ a owl:Restriction ; owl:onProperty :hasSensor ; owl:someValuesFrom :Camera ]
+        [ a owl:Restriction ; owl:onProperty :hasCapability ; owl:someValuesFrom :HoverCapability ] ) ] .
+
+:LowBatteryUAV a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :UAV
+        [ a owl:Restriction ; owl:onProperty :batteryLevel ;
+          owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ;
+                               owl:withRestrictions ( [ xsd:maxExclusive "30.0"^^xsd:decimal ] ) ] ] ) ] .
+
+:FaultyRobot a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :Robot
+        [ a owl:Restriction ; owl:onProperty :hasFault ; owl:someValuesFrom :Fault ] ) ] .
+
+:HazardousZone a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :Zone
+        [ a owl:Restriction ; owl:onProperty :hasHazard ; owl:someValuesFrom :Hazard ] ) ] .
+
+########################  Disjointness (enables consistency checks)  ########################
+[] a owl:AllDisjointClasses ; owl:members ( :Robot :Component :Zone :Hazard :Fault :RecoveryAction :Task :Capability :ObservableProperty :Regulation :Human :PhysicalObject :Observation :MissionLog ) .
+[] a owl:AllDisjointClasses ; owl:members ( :LandImmediately :ReturnToHome :HoldPosition :Reroute :ReduceSpeed ) .
+[] a owl:AllDisjointClasses ; owl:members ( :Sensor :Actuator :Battery ) .
+:AerialRobot owl:disjointWith :GroundRobot .
+
+########################  ABox (individuals)  ########################
+:uav1 a :Quadrotor , owl:NamedIndividual ;
+    :hasSensor :gps1 , :imu1 , :lidar1 , :rgbcam1 , :thermcam1 , :batmon1 , :anemo1 ;
+    :hasActuator :prop1a , :prop1b , :prop1c , :prop1d , :gripper1 ;
+    :hasCapability :cap_hover , :cap_imaging , :cap_return , :cap_drop ;
+    :batteryLevel "82.0"^^xsd:decimal ; :maxWindTolerance "10.0"^^xsd:decimal ;
+    :assignedTask :task_inspect_turbine , :task_drop_pod .
+
+:uav2 a :Quadrotor , owl:NamedIndividual ;
+    :hasSensor :gps2 , :imu2 , :rgbcam2 , :batmon2 , :mtemp2 ;
+    :hasActuator :prop2a , :prop2b , :prop2c , :prop2d ;
+    :hasCapability :cap_hover , :cap_return ;
+    :batteryLevel "22.5"^^xsd:decimal ; :maxWindTolerance "8.0"^^xsd:decimal ;
+    :hasFault :fault_uav2_motor .
+
+:fault_uav2_motor a :MotorOverheatFault , owl:NamedIndividual ; :recoveredBy :act_land .
+
+:gps1 a :GPSReceiver . :imu1 a :IMU . :lidar1 a :LiDAR . :rgbcam1 a :RGBCamera .
+:thermcam1 a :ThermalCamera . :batmon1 a :BatteryMonitor . :anemo1 a :Anemometer .
+:gps2 a :GPSReceiver . :imu2 a :IMU . :rgbcam2 a :RGBCamera . :batmon2 a :BatteryMonitor . :mtemp2 a :MotorTempSensor .
+:prop1a a :Propeller . :prop1b a :Propeller . :prop1c a :Propeller . :prop1d a :Propeller .
+:prop2a a :Propeller . :prop2b a :Propeller . :prop2c a :Propeller . :prop2d a :Propeller .
+:gripper1 a :PayloadGripper .
+[] a owl:AllDifferent ; owl:distinctMembers ( :prop1a :prop1b :prop1c :prop1d :prop2a :prop2b :prop2c :prop2d ) .
+
+:cap_hover a :HoverCapability . :cap_imaging a :ImagingCapability .
+:cap_return a :AutonomousReturnCapability . :cap_drop a :PayloadDropCapability .
+
+:act_land a :LandImmediately . :act_rth a :ReturnToHome . :act_hold a :HoldPosition .
+:act_reroute a :Reroute . :act_slow a :ReduceSpeed .
+
+:prohibition_substation a :FlightProhibition .
+:prohibition_airport    a :FlightProhibition .
+:limit_120m             a :AltitudeLimit .
+
+:zone_base       a :ChargingStation ; :hasRegulation :limit_120m ; :maxAltitude "120"^^xsd:decimal .
+:zone_windfarm   a :InspectionSite ; :hasRegulation :limit_120m ; :hasHazard :haz_gusts ; :maxAltitude "120"^^xsd:decimal .
+:zone_solar      a :InspectionSite ; :hasRegulation :limit_120m .
+:zone_substation a :Zone ; :hasRegulation :prohibition_substation ; :hasHazard :haz_emi .
+:zone_village    a :PopulatedArea ; :hasHazard :haz_people .
+:zone_forest     a :Zone ; :hasHazard :haz_trees .
+:zone_airfield   a :AirportControlZone ; :hasRegulation :prohibition_airport .
+
+:haz_gusts  a :WindHazard ; :severity 3 .
+:haz_emi    a :ElectromagneticInterference ; :severity 2 .
+:haz_people a :PeopleBelowHazard ; :severity 5 .
+:haz_trees  a :ObstacleHazard ; :severity 2 .
+
+:act_land    :mitigates :haz_people .
+:act_rth     :mitigates :haz_gusts .
+:act_reroute :mitigates :haz_trees , :haz_emi .
+
+:turbine_07 a :WindTurbine ; :locatedIn :zone_windfarm .
+:panel_row_3 a :SolarFarm ; :locatedIn :zone_solar .
+:pod_A a :SensorPod ; :locatedIn :zone_base .
+
+:task_inspect_turbine a :InspectionTask ; :targets :turbine_07 ; :requiresCapability :cap_imaging .
+:task_inspect_solar   a :InspectionTask ; :targets :panel_row_3 ; :requiresCapability :cap_imaging .
+:task_drop_pod        a :DeliveryTask ; :targets :pod_A ; :requiresCapability :cap_drop .
+
+:operator_1 a :Supervisor .

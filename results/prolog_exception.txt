@@ -1,0 +1,46 @@
+DEFAULT (no exception holds):
+HOW speed(nominal) was derived:
+  [r34] speed(nominal)
+    not provable (NAF): speed_exception(A)
+WHY decision = continue
+  [r45] decision(continue)
+    fact: action_priority([land_now,return_home,hold,reroute,slow_down,continue])
+    not provable (NAF): recommend(land_now)
+    not provable (NAF): recommend(return_home)
+    not provable (NAF): recommend(hold)
+    not provable (NAF): recommend(reroute)
+    not provable (NAF): recommend(slow_down)
+    [r33] recommend(continue)
+      [r34] speed(nominal)
+        not provable (NAF): speed_exception(A)
+
+WITH EXCEPTION (person detected below the path):
+HOW speed(reduced) was derived:
+  [r35] speed(reduced)
+    [r37] speed_exception(people_below)
+      [r15] people_below
+        fact: person_detected
+WHY decision = slow_down
+  [r45] decision(slow_down)
+    fact: action_priority([land_now,return_home,hold,reroute,slow_down,continue])
+    not provable (NAF): recommend(land_now)
+    not provable (NAF): recommend(return_home)
+    not provable (NAF): recommend(hold)
+    not provable (NAF): recommend(reroute)
+    [r32] recommend(slow_down)
+      [r35] speed(reduced)
+        [r37] speed_exception(people_below)
+          [r15] people_below
+            fact: person_detected
+
+CLOSED-WORLD DANGER (LiDAR missing - naive NAF would say 'no obstacle'):
+WHY decision = hold
+  [r45] decision(hold)
+    fact: action_priority([land_now,return_home,hold,reroute,slow_down,continue])
+    not provable (NAF): recommend(land_now)
+    not provable (NAF): recommend(return_home)
+    [r27] recommend(hold)
+      [r8] obstacle_unknown
+        [r2] sensor_missing(obstacle_dist)
+          fact: critical_sensor(obstacle_dist)
+          not provable (NAF): reading(obstacle_dist,A)

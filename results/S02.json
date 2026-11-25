@@ -1,0 +1,247 @@
+{
+  "id": "S02",
+  "title": "Moderate wind on the way to the wind farm",
+  "expected": "slow_down",
+  "readings": {
+    "battery": 83.0,
+    "wind_speed": 6.8,
+    "obstacle_dist": 29.8,
+    "gps_hdop": 1.3,
+    "visibility": 9078.0,
+    "geofence_dist": 190.4,
+    "motor_temp": 42.0,
+    "drain_rate": 2.41,
+    "vibration": 0.55,
+    "position_drift": 1.98,
+    "person_detected": false,
+    "camera_obstacle": false,
+    "zone": null,
+    "position": [
+      3,
+      1
+    ]
+  },
+  "bn": {
+    "evidence": {
+      "Wind": "low",
+      "DrainRate": "normal",
+      "Vibration": "normal",
+      "MotorTemp": "normal",
+      "GPSQuality": "good",
+      "PositionDrift": "low"
+    },
+    "unobserved": [],
+    "p_risk": {
+      "low": 0.8995,
+      "medium": 0.0802,
+      "high": 0.0203
+    },
+    "risk": "low",
+    "p_motor_fault": 0.0007,
+    "p_gps_interference": 0.0172
+  },
+  "ontology": {
+    "faults": [],
+    "zone_hazards": [],
+    "nofly": [
+      "zone_airfield",
+      "zone_substation"
+    ]
+  },
+  "fuzzy": {
+    "speed": 7.5,
+    "inputs_used": {
+      "wind": 6.8,
+      "battery": 83.0,
+      "obstacle": 29.8
+    },
+    "substituted": [],
+    "fired": [
+      {
+        "rule": "F6",
+        "strength": 0.933,
+        "then": "moderate",
+        "if": "wind is moderate AND obstacle is far AND battery is high",
+        "why": "moderate wind, open air"
+      }
+    ]
+  },
+  "rules": {
+    "decision": "slow_down",
+    "facts_used": [
+      "action_priority([land_now,return_home,hold,reroute,slow_down,continue])",
+      "not recommend(land_now)",
+      "not recommend(return_home)",
+      "not recommend(hold)",
+      "not recommend(reroute)",
+      "reading(wind_speed,6.8)",
+      "threshold(moderate_wind,6)",
+      "threshold(high_wind,10)"
+    ],
+    "fired_rules": [
+      "r45",
+      "r32",
+      "r35",
+      "r36",
+      "r4"
+    ],
+    "landing_mode": "vertical_descent",
+    "missing_sensors": [],
+    "recommendations": [
+      "slow_down"
+    ],
+    "speed": "reduced",
+    "speed_exceptions": [
+      "moderate_wind"
+    ],
+    "facts": [
+      "reading(battery, 83.0)",
+      "reading(wind_speed, 6.8)",
+      "reading(obstacle_dist, 29.8)",
+      "reading(gps_hdop, 1.3)",
+      "reading(visibility, 9078.0)",
+      "reading(geofence_dist, 190.4)",
+      "reading(motor_temp, 42.0)",
+      "nofly_zone(zone_airfield)",
+      "nofly_zone(zone_substation)",
+      "bn_risk(low)",
+      "bn_motor_fault(0.0007)",
+      "return_need(16.7)"
+    ]
+  },
+  "rule_explanation": "WHY decision = slow_down\n  [r45] decision(slow_down)\n    fact: action_priority([land_now,return_home,hold,reroute,slow_down,continue])\n    not provable (NAF): recommend(land_now)\n    not provable (NAF): recommend(return_home)\n    not provable (NAF): recommend(hold)\n    not provable (NAF): recommend(reroute)\n    [r32] recommend(slow_down)\n      [r35] speed(reduced)\n        [r36] speed_exception(moderate_wind)\n          [r4] moderate_wind\n            fact: reading(wind_speed,6.8)\n            fact: threshold(moderate_wind,6)\n            fact: threshold(high_wind,10)\n            test: 6.8>=6\n            test: 6.8<10\n",
+  "plan": {
+    "problem_file": "D:\\krr_project\\pddl\\generated\\S02_mission.pddl",
+    "solvable": true,
+    "plan": [
+      "fly uav1 zone_forest zone_base l4 l3",
+      "pick-pod uav1 pod_a zone_base",
+      "fly uav1 zone_base zone_solar l3 l2",
+      "inspect uav1 panel_row_3 zone_solar l2 l1",
+      "fly uav1 zone_solar zone_base l1 l0",
+      "charge uav1 zone_base l0 l6",
+      "hand-over-data uav1 panel_row_3 zone_base",
+      "fly uav1 zone_base zone_forest l6 l5",
+      "wait-for-clearance uav1 zone_forest zone_windfarm l5 l4",
+      "fly uav1 zone_forest zone_windfarm l4 l3",
+      "inspect uav1 turbine_07 zone_windfarm l3 l2",
+      "place-pod uav1 pod_a zone_windfarm",
+      "fly uav1 zone_windfarm zone_forest l2 l1",
+      "fly uav1 zone_forest zone_base l1 l0",
+      "hand-over-data uav1 turbine_07 zone_base"
+    ],
+    "length": 15,
+    "start": "zone_forest",
+    "goal": "full_mission",
+    "battery_level": 4,
+    "charger": true
+  },
+  "final_plan": {
+    "problem_file": "D:\\krr_project\\pddl\\generated\\S02_mission.pddl",
+    "solvable": true,
+    "plan": [
+      "fly uav1 zone_forest zone_base l4 l3",
+      "pick-pod uav1 pod_a zone_base",
+      "fly uav1 zone_base zone_solar l3 l2",
+      "inspect uav1 panel_row_3 zone_solar l2 l1",
+      "fly uav1 zone_solar zone_base l1 l0",
+      "charge uav1 zone_base l0 l6",
+      "hand-over-data uav1 panel_row_3 zone_base",
+      "fly uav1 zone_base zone_forest l6 l5",
+      "wait-for-clearance uav1 zone_forest zone_windfarm l5 l4",
+      "fly uav1 zone_forest zone_windfarm l4 l3",
+      "inspect uav1 turbine_07 zone_windfarm l3 l2",
+      "place-pod uav1 pod_a zone_windfarm",
+      "fly uav1 zone_windfarm zone_forest l2 l1",
+      "fly uav1 zone_forest zone_base l1 l0",
+      "hand-over-data uav1 turbine_07 zone_base"
+    ],
+    "length": 15,
+    "start": "zone_forest",
+    "goal": "full_mission",
+    "battery_level": 4,
+    "charger": true
+  },
+  "resolution": {
+    "decision": "slow_down",
+    "speed": 5.0,
+    "conflicts": [
+      {
+        "cid": "C7",
+        "layers": [
+          "fuzzy",
+          "rules"
+        ],
+        "description": "Fuzzy speed 7.5 m/s exceeds the 5.0 m/s cap for 'slow_down'.",
+        "resolution": "Speed capped at 5.0 m/s.",
+        "precedence": "P7",
+        "action_after": "slow_down"
+      }
+    ],
+    "rejected_override": null
+  },
+  "decision": "slow_down",
+  "speed": 5.0,
+  "landing_mode": "vertical_descent",
+  "trajectory": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ]
+  ],
+  "explanation": "DECISION: SLOW_DOWN at 5.0 m/s  (advisory - supervisor confirms)\n- Rule base: decision 'slow_down' via rules r45, r32, r35, r36, r4; all recommendations ['slow_down']; speed reduced (exceptions: moderate_wind)\n- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -> risk 'low'; P(MotorFault)=0.00; evidence {'Wind': 'low', 'DrainRate': 'normal', 'Vibration': 'normal', 'MotorTemp': 'normal', 'GPSQuality': 'good', 'PositionDrift': 'low'}\n- Fuzzy: 7.5 m/s; strongest rule F6 (IF wind is moderate AND obstacle is far AND battery is high THEN moderate, strength 0.933)\n- Planner (full_mission): 15-step plan: fly uav1 zone_forest zone_base l4 l3; pick-pod uav1 pod_a zone_base; fly uav1 zone_base zone_solar l3 l2; inspect uav1 panel_row_3 zone_solar l2 l1; fly uav1 zone_solar zone_base l1 l0; charge uav1 zone_base l0 l6; hand-over-data uav1 panel_row_3 zone_base; fly uav1 zone_base zone_forest l6 l5; wait-for-clearance uav1 zone_forest zone_windfarm l5 l4; fly uav1 zone_forest zone_windfarm l4 l3; inspect uav1 turbine_07 zone_windfarm l3 l2; place-pod uav1 pod_a zone_windfarm; fly uav1 zone_windfarm zone_forest l2 l1; fly uav1 zone_forest zone_base l1 l0; hand-over-data uav1 turbine_07 zone_base\n- CONFLICT C7 [fuzzy vs rules, P7]: Fuzzy speed 7.5 m/s exceeds the 5.0 m/s cap for 'slow_down'. => Speed capped at 5.0 m/s.",
+  "plain": {
+    "headline": "Slow down and carry on at 5 m/s.",
+    "action": "slow_down",
+    "reasons": [
+      {
+        "text": "Wind is 6.8 m/s. That is moderate (6-10 m/s), so the drone needs extra control margin.",
+        "short": "the wind is moderate",
+        "tag": "wind 6.8 m/s",
+        "anchor": "uav",
+        "counterfactual": "the wind fell below 6 m/s",
+        "layer": "rules",
+        "refs": [
+          "r36"
+        ],
+        "n": 1
+      }
+    ],
+    "speed": "Recommended speed: 5 m/s, because the wind is moderate and obstacles are far and the battery is high (moderate wind, open air); capped at 5 m/s for this manoeuvre.",
+    "why_not": [
+      {
+        "q": "Why not just continue the mission?",
+        "a": "Because the wind is moderate."
+      },
+      {
+        "q": "Why not return to base?",
+        "a": "No safety limit is exceeded: battery, wind, obstacles, GPS and motor are all inside their limits."
+      }
+    ],
+    "what_if": "The drone could continue the mission if the wind fell below 6 m/s.",
+    "missing": [],
+    "confidence": {
+      "level": "high",
+      "why": "the rule base and the other layers point the same way",
+      "votes": {
+        "rule base": "slow_down",
+        "risk model": "continue",
+        "planner": "plan found"
+      }
+    },
+    "ask": "Please confirm: slow down and carry on. This is advice only; you remain in command."
+  },
+  "plain_text": "SLOW DOWN AND CARRY ON AT 5 M/S.\n\nWhy:\n 1. Wind is 6.8 m/s. That is moderate (6-10 m/s), so the drone needs extra control margin.\n\nRecommended speed: 5 m/s, because the wind is moderate and obstacles are far and the battery is high (moderate wind, open air); capped at 5 m/s for this manoeuvre.\n\nWhy not just continue the mission?\n   Because the wind is moderate.\n\nWhy not return to base?\n   No safety limit is exceeded: battery, wind, obstacles, GPS and motor are all inside their limits.\n\nWhat would change the advice:\n   The drone could continue the mission if the wind fell below 6 m/s.\n\nConfidence: high - the rule base and the other layers point the same way.\n\nPlease confirm: slow down and carry on. This is advice only; you remain in command."
+}

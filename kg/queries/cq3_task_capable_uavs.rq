@@ -1,0 +1,7 @@
+# CQ3: Which UAVs have the capability each task requires?
+PREFIX :     <http://example.org/robomind/uav#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?task ?uav WHERE {
+  ?task a/rdfs:subClassOf* :Task ; :requiresCapability ?cap .
+  ?uav a/rdfs:subClassOf* :UAV ; :hasCapability ?cap .
+} ORDER BY ?task ?uav

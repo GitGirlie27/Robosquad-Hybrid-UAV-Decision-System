@@ -1,0 +1,217 @@
+{
+  "id": "S11",
+  "title": "Charging pad offline - mission no longer feasible",
+  "expected": "return_home",
+  "readings": {
+    "battery": 72.2,
+    "wind_speed": 2.7,
+    "obstacle_dist": 30.2,
+    "gps_hdop": 0.7,
+    "visibility": 8870.0,
+    "geofence_dist": 318.2,
+    "motor_temp": 40.1,
+    "drain_rate": 1.58,
+    "vibration": 0.37,
+    "position_drift": 0.98,
+    "person_detected": false,
+    "camera_obstacle": false,
+    "zone": "zone_base",
+    "position": [
+      0,
+      0
+    ]
+  },
+  "bn": {
+    "evidence": {
+      "Wind": "low",
+      "DrainRate": "normal",
+      "Vibration": "normal",
+      "MotorTemp": "normal",
+      "GPSQuality": "good",
+      "PositionDrift": "low"
+    },
+    "unobserved": [],
+    "p_risk": {
+      "low": 0.8995,
+      "medium": 0.0802,
+      "high": 0.0203
+    },
+    "risk": "low",
+    "p_motor_fault": 0.0007,
+    "p_gps_interference": 0.0172
+  },
+  "ontology": {
+    "faults": [],
+    "zone_hazards": [],
+    "nofly": [
+      "zone_airfield",
+      "zone_substation"
+    ]
+  },
+  "fuzzy": {
+    "speed": 10.78,
+    "inputs_used": {
+      "wind": 2.7,
+      "battery": 72.2,
+      "obstacle": 30.0
+    },
+    "substituted": [],
+    "fired": [
+      {
+        "rule": "F9",
+        "strength": 0.61,
+        "then": "fast",
+        "if": "wind is calm AND obstacle is far AND battery is high",
+        "why": "nominal cruise"
+      },
+      {
+        "rule": "F10",
+        "strength": 0.112,
+        "then": "fast",
+        "if": "wind is calm AND obstacle is far AND battery is medium",
+        "why": "nominal cruise"
+      }
+    ]
+  },
+  "rules": {
+    "decision": "continue",
+    "facts_used": [
+      "action_priority([land_now,return_home,hold,reroute,slow_down,continue])",
+      "not recommend(land_now)",
+      "not recommend(return_home)",
+      "not recommend(hold)",
+      "not recommend(reroute)",
+      "not recommend(slow_down)",
+      "not speed_exception(A)"
+    ],
+    "fired_rules": [
+      "r45",
+      "r33",
+      "r34"
+    ],
+    "landing_mode": "vertical_descent",
+    "missing_sensors": [],
+    "recommendations": [
+      "continue"
+    ],
+    "speed": "nominal",
+    "speed_exceptions": [],
+    "facts": [
+      "reading(battery, 72.2)",
+      "reading(wind_speed, 2.7)",
+      "reading(obstacle_dist, 30.2)",
+      "reading(gps_hdop, 0.7)",
+      "reading(visibility, 8870.0)",
+      "reading(geofence_dist, 318.2)",
+      "reading(motor_temp, 40.1)",
+      "in_zone(zone_base)",
+      "nofly_zone(zone_airfield)",
+      "nofly_zone(zone_substation)",
+      "bn_risk(low)",
+      "bn_motor_fault(0.0007)",
+      "return_need(0.0)"
+    ]
+  },
+  "rule_explanation": "WHY decision = continue\n  [r45] decision(continue)\n    fact: action_priority([land_now,return_home,hold,reroute,slow_down,continue])\n    not provable (NAF): recommend(land_now)\n    not provable (NAF): recommend(return_home)\n    not provable (NAF): recommend(hold)\n    not provable (NAF): recommend(reroute)\n    not provable (NAF): recommend(slow_down)\n    [r33] recommend(continue)\n      [r34] speed(nominal)\n        not provable (NAF): speed_exception(A)\n",
+  "plan": {
+    "problem_file": "D:\\krr_project\\pddl\\generated\\S11_mission.pddl",
+    "solvable": false,
+    "plan": null,
+    "length": null,
+    "start": "zone_base",
+    "goal": "full_mission",
+    "battery_level": 4,
+    "charger": false
+  },
+  "final_plan": {
+    "problem_file": "D:\\krr_project\\pddl\\generated\\S11_rth.pddl",
+    "solvable": true,
+    "plan": [],
+    "length": 0,
+    "start": "zone_base",
+    "goal": "return_home",
+    "battery_level": 4,
+    "charger": false
+  },
+  "resolution": {
+    "decision": "return_home",
+    "speed": 8.0,
+    "conflicts": [
+      {
+        "cid": "C4",
+        "layers": [
+          "planner",
+          "rules"
+        ],
+        "description": "Rules chose 'continue' but no valid mission plan exists from zone_base with battery level L4 (charger available: False).",
+        "resolution": "Infeasible mission -> abandon tasks and return home.",
+        "precedence": "P4",
+        "action_after": "return_home"
+      },
+      {
+        "cid": "C7",
+        "layers": [
+          "fuzzy",
+          "rules"
+        ],
+        "description": "Fuzzy speed 10.78 m/s exceeds the 8.0 m/s cap for 'return_home'.",
+        "resolution": "Speed capped at 8.0 m/s.",
+        "precedence": "P7",
+        "action_after": "return_home"
+      }
+    ],
+    "rejected_override": null
+  },
+  "decision": "return_home",
+  "speed": 8.0,
+  "landing_mode": "vertical_descent",
+  "trajectory": [
+    [
+      0,
+      0
+    ]
+  ],
+  "explanation": "DECISION: RETURN_HOME at 8.0 m/s  (advisory - supervisor confirms)\n- Rule base: decision 'continue' via rules r45, r33, r34; all recommendations ['continue']; speed nominal\n- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -> risk 'low'; P(MotorFault)=0.00; evidence {'Wind': 'low', 'DrainRate': 'normal', 'Vibration': 'normal', 'MotorTemp': 'normal', 'GPSQuality': 'good', 'PositionDrift': 'low'}\n- Fuzzy: 10.78 m/s; strongest rule F9 (IF wind is calm AND obstacle is far AND battery is high THEN fast, strength 0.61)\n- Planner (return_home): 0-step plan: \n- CONFLICT C4 [planner vs rules, P4]: Rules chose 'continue' but no valid mission plan exists from zone_base with battery level L4 (charger available: False). => Infeasible mission -> abandon tasks and return home.\n- CONFLICT C7 [fuzzy vs rules, P7]: Fuzzy speed 10.78 m/s exceeds the 8.0 m/s cap for 'return_home'. => Speed capped at 8.0 m/s.",
+  "plain": {
+    "headline": "Return to base at 8 m/s.",
+    "action": "return_home",
+    "reasons": [
+      {
+        "text": "The remaining tasks cannot be finished with the battery left because the charging pad is unavailable.",
+        "short": "the mission can no longer be finished",
+        "tag": "no valid plan",
+        "anchor": "base",
+        "counterfactual": "the charging pad came back",
+        "layer": "planner",
+        "refs": [
+          "C4"
+        ],
+        "n": 1
+      }
+    ],
+    "speed": "Recommended speed: 8 m/s, because the wind is calm and obstacles are far and the battery is high (nominal cruise); capped at 8 m/s for this manoeuvre.",
+    "why_not": [
+      {
+        "q": "Why not just continue the mission?",
+        "a": "Because the mission can no longer be finished."
+      },
+      {
+        "q": "Why not land immediately?",
+        "a": "Landing is not needed yet: the battery (72.2 %) is above the 15 % emergency level and a motor fault is unlikely (0 %)."
+      }
+    ],
+    "what_if": "The drone could continue the mission if the charging pad came back.",
+    "missing": [],
+    "confidence": {
+      "level": "medium",
+      "why": "the rule base alone would have chosen to continue the mission; another layer overruled it",
+      "votes": {
+        "rule base": "continue",
+        "risk model": "continue",
+        "planner": "no valid plan"
+      }
+    },
+    "ask": "Please confirm: return to base. This is advice only; you remain in command."
+  },
+  "plain_text": "RETURN TO BASE AT 8 M/S.\n\nWhy:\n 1. The remaining tasks cannot be finished with the battery left because the charging pad is unavailable.\n\nRecommended speed: 8 m/s, because the wind is calm and obstacles are far and the battery is high (nominal cruise); capped at 8 m/s for this manoeuvre.\n\nWhy not just continue the mission?\n   Because the mission can no longer be finished.\n\nWhy not land immediately?\n   Landing is not needed yet: the battery (72.2 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).\n\nWhat would change the advice:\n   The drone could continue the mission if the charging pad came back.\n\nConfidence: medium - the rule base alone would have chosen to continue the mission; another layer overruled it.\n\nPlease confirm: return to base. This is advice only; you remain in command."
+}

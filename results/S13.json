@@ -1,0 +1,226 @@
+{
+  "id": "S13",
+  "title": "Warm motor, medium BN risk - rules and ontology disagree",
+  "expected": "land_now",
+  "readings": {
+    "battery": 84.2,
+    "wind_speed": 2.4,
+    "obstacle_dist": 29.9,
+    "gps_hdop": 1.1,
+    "visibility": 8915.0,
+    "geofence_dist": 215.1,
+    "motor_temp": 82.3,
+    "drain_rate": 2.43,
+    "vibration": 1.02,
+    "position_drift": 1.38,
+    "person_detected": false,
+    "camera_obstacle": false,
+    "zone": null,
+    "position": [
+      2,
+      1
+    ]
+  },
+  "bn": {
+    "evidence": {
+      "Wind": "low",
+      "DrainRate": "normal",
+      "Vibration": "high",
+      "MotorTemp": "hot",
+      "GPSQuality": "good",
+      "PositionDrift": "low"
+    },
+    "unobserved": [],
+    "p_risk": {
+      "low": 0.2654,
+      "medium": 0.3701,
+      "high": 0.3645
+    },
+    "risk": "medium",
+    "p_motor_fault": 0.9066,
+    "p_gps_interference": 0.0172
+  },
+  "ontology": {
+    "faults": [
+      {
+        "fault": "MotorOverheatFault",
+        "recovery": [
+          "LandImmediately"
+        ],
+        "critical": true,
+        "axiom": "MotorOverheatFault \u2291 \u2203recoveredBy.LandImmediately",
+        "evidence": "P(MotorFault)=0.91"
+      }
+    ],
+    "zone_hazards": [],
+    "nofly": [
+      "zone_airfield",
+      "zone_substation"
+    ]
+  },
+  "fuzzy": {
+    "speed": 10.92,
+    "inputs_used": {
+      "wind": 2.4,
+      "battery": 84.2,
+      "obstacle": 29.9
+    },
+    "substituted": [],
+    "fired": [
+      {
+        "rule": "F9",
+        "strength": 1.0,
+        "then": "fast",
+        "if": "wind is calm AND obstacle is far AND battery is high",
+        "why": "nominal cruise"
+      }
+    ]
+  },
+  "rules": {
+    "decision": "slow_down",
+    "facts_used": [
+      "action_priority([land_now,return_home,hold,reroute,slow_down,continue])",
+      "not recommend(land_now)",
+      "not recommend(return_home)",
+      "not recommend(hold)",
+      "not recommend(reroute)",
+      "bn_risk(medium)"
+    ],
+    "fired_rules": [
+      "r45",
+      "r32",
+      "r35",
+      "r40",
+      "r17"
+    ],
+    "landing_mode": "vertical_descent",
+    "missing_sensors": [],
+    "recommendations": [
+      "slow_down"
+    ],
+    "speed": "reduced",
+    "speed_exceptions": [
+      "medium_risk"
+    ],
+    "facts": [
+      "reading(battery, 84.2)",
+      "reading(wind_speed, 2.4)",
+      "reading(obstacle_dist, 29.9)",
+      "reading(gps_hdop, 1.1)",
+      "reading(visibility, 8915.0)",
+      "reading(geofence_dist, 215.1)",
+      "reading(motor_temp, 82.3)",
+      "nofly_zone(zone_airfield)",
+      "nofly_zone(zone_substation)",
+      "bn_risk(medium)",
+      "bn_motor_fault(0.9066)",
+      "return_need(16.7)"
+    ]
+  },
+  "rule_explanation": "WHY decision = slow_down\n  [r45] decision(slow_down)\n    fact: action_priority([land_now,return_home,hold,reroute,slow_down,continue])\n    not provable (NAF): recommend(land_now)\n    not provable (NAF): recommend(return_home)\n    not provable (NAF): recommend(hold)\n    not provable (NAF): recommend(reroute)\n    [r32] recommend(slow_down)\n      [r35] speed(reduced)\n        [r40] speed_exception(medium_risk)\n          [r17] medium_risk\n            fact: bn_risk(medium)\n",
+  "plan": {
+    "problem_file": "D:\\krr_project\\pddl\\generated\\S13_mission.pddl",
+    "solvable": true,
+    "plan": [
+      "fly uav1 zone_forest zone_base l5 l4",
+      "pick-pod uav1 pod_a zone_base",
+      "fly uav1 zone_base zone_solar l4 l3",
+      "inspect uav1 panel_row_3 zone_solar l3 l2",
+      "fly uav1 zone_solar zone_base l2 l1",
+      "hand-over-data uav1 panel_row_3 zone_base",
+      "charge uav1 zone_base l1 l6",
+      "fly uav1 zone_base zone_forest l6 l5",
+      "fly uav1 zone_forest zone_windfarm l5 l4",
+      "inspect uav1 turbine_07 zone_windfarm l4 l3",
+      "place-pod uav1 pod_a zone_windfarm",
+      "fly uav1 zone_windfarm zone_forest l3 l2",
+      "fly uav1 zone_forest zone_base l2 l1",
+      "hand-over-data uav1 turbine_07 zone_base"
+    ],
+    "length": 14,
+    "start": "zone_forest",
+    "goal": "full_mission",
+    "battery_level": 5,
+    "charger": true
+  },
+  "final_plan": null,
+  "resolution": {
+    "decision": "land_now",
+    "speed": 0.0,
+    "conflicts": [
+      {
+        "cid": "C1",
+        "layers": [
+          "ontology",
+          "rules"
+        ],
+        "description": "Diagnosed fault MotorOverheatFault \u2291 CriticalFault (BN evidence: P(MotorFault)=0.91) requires 'land_now' by axiom MotorOverheatFault \u2291 \u2203recoveredBy.LandImmediately, but the rule base chose 'slow_down'.",
+        "resolution": "Ontology recovery axiom for a diagnosed fault outranks a rule-base default.",
+        "precedence": "P1",
+        "action_after": "land_now"
+      }
+    ],
+    "rejected_override": null
+  },
+  "decision": "land_now",
+  "speed": 0.0,
+  "landing_mode": "vertical_descent",
+  "trajectory": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      1
+    ]
+  ],
+  "explanation": "DECISION: LAND_NOW at 0.0 m/s  (advisory - supervisor confirms)\n  landing mode: vertical_descent\n- Rule base: decision 'slow_down' via rules r45, r32, r35, r40, r17; all recommendations ['slow_down']; speed reduced (exceptions: medium_risk)\n- Bayesian net: P(FlightRisk)= low 0.27 / medium 0.37 / high 0.36 -> risk 'medium'; P(MotorFault)=0.91; evidence {'Wind': 'low', 'DrainRate': 'normal', 'Vibration': 'high', 'MotorTemp': 'hot', 'GPSQuality': 'good', 'PositionDrift': 'low'}\n- Ontology: diagnosed MotorOverheatFault -> axiom MotorOverheatFault \u2291 \u2203recoveredBy.LandImmediately (CriticalFault)\n- Fuzzy: 10.92 m/s; strongest rule F9 (IF wind is calm AND obstacle is far AND battery is high THEN fast, strength 1.0)\n- Planner (full_mission): 14-step plan computed for the rule decision, discarded because the final action is 'land_now'\n- CONFLICT C1 [ontology vs rules, P1]: Diagnosed fault MotorOverheatFault \u2291 CriticalFault (BN evidence: P(MotorFault)=0.91) requires 'land_now' by axiom MotorOverheatFault \u2291 \u2203recoveredBy.LandImmediately, but the rule base chose 'slow_down'. => Ontology recovery axiom for a diagnosed fault outranks a rule-base default.",
+  "plain": {
+    "headline": "Land now.",
+    "action": "land_now",
+    "reasons": [
+      {
+        "text": "The diagnosis points to an overheating motor (91 % likely). The safety knowledge base says this fault must be handled by the drone choosing to land now. That overrides the rule base, which had chosen to slow down and carry on.",
+        "short": "the diagnosis shows an overheating motor",
+        "tag": "overheating motor 91 %",
+        "anchor": "uav",
+        "counterfactual": "the fault diagnosis cleared",
+        "layer": "ontology + risk model",
+        "refs": [
+          "C1"
+        ],
+        "n": 1
+      }
+    ],
+    "speed": "Stop forward flight and descend straight down.",
+    "why_not": [
+      {
+        "q": "Why not just continue the mission?",
+        "a": "Because the diagnosis shows an overheating motor."
+      },
+      {
+        "q": "Why not fly back to base?",
+        "a": "Because the diagnosis shows an overheating motor; flying any further is riskier than landing here."
+      }
+    ],
+    "what_if": "The drone could continue the mission if the fault diagnosis cleared.",
+    "missing": [],
+    "confidence": {
+      "level": "medium",
+      "why": "the rule base alone would have chosen to slow down and carry on; another layer overruled it",
+      "votes": {
+        "rule base": "slow_down",
+        "risk model": "slow_down",
+        "knowledge base": "land_now",
+        "planner": "plan found"
+      }
+    },
+    "ask": "Please confirm: land now. This is advice only; you remain in command."
+  },
+  "plain_text": "LAND NOW.\n\nWhy:\n 1. The diagnosis points to an overheating motor (91 % likely). The safety knowledge base says this fault must be handled by the drone choosing to land now. That overrides the rule base, which had chosen to slow down and carry on.\n\nStop forward flight and descend straight down.\n\nWhy not just continue the mission?\n   Because the diagnosis shows an overheating motor.\n\nWhy not fly back to base?\n   Because the diagnosis shows an overheating motor; flying any further is riskier than landing here.\n\nWhat would change the advice:\n   The drone could continue the mission if the fault diagnosis cleared.\n\nConfidence: medium - the rule base alone would have chosen to slow down and carry on; another layer overruled it.\n\nPlease confirm: land now. This is advice only; you remain in command."
+}

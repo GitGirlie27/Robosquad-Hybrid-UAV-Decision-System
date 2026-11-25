@@ -1,0 +1,9 @@
+# CQ2: Which observations recorded wind above the observing UAV's wind tolerance?
+PREFIX :  <http://example.org/robomind/uav#>
+PREFIX kg: <http://example.org/robomind/kg#>
+SELECT ?obs ?uav ?zone ?wind ?limit ?time WHERE {
+  ?obs a :Observation ; :aboutRobot ?uav ; :observedProperty/a :WindSpeed ;
+       :hasValue ?wind ; kg:inZone ?zone ; :hasTimestamp ?time .
+  ?uav :maxWindTolerance ?limit .
+  FILTER (?wind > ?limit)
+} ORDER BY DESC(?wind)

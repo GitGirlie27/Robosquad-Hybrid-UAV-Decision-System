@@ -1,0 +1,9 @@
+# CQ4: Which robots have a fault, and which recovery action does the ontology prescribe?
+PREFIX :     <http://example.org/robomind/uav#>
+PREFIX owl:  <http://www.w3.org/2002/07/owl#>
+SELECT ?robot ?fault ?faultType ?action ?actionType WHERE {
+  ?robot :hasFault ?fault .
+  ?fault a ?faultType ; :recoveredBy ?action .
+  ?action a ?actionType .
+  FILTER (?faultType != owl:NamedIndividual && ?actionType != owl:NamedIndividual)
+} 

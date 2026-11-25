@@ -1,0 +1,80 @@
+[
+  {"id": "S01", "title": "Nominal inspection flight",
+   "target_zone": "zone_windfarm", "battery_start": 92, "cells_flown": 3,
+   "environment": {"wind_mean": 3.0},
+   "expected": "continue", "guideline": "All parameters inside operating limits (ISO 21384-3 normal procedures)."},
+
+  {"id": "S02", "title": "Moderate wind on the way to the wind farm",
+   "target_zone": "zone_windfarm", "battery_start": 90, "cells_flown": 3,
+   "environment": {"wind_mean": 7.0},
+   "expected": "slow_down", "guideline": "Wind between 6 and 10 m/s: reduce speed to keep control margin (manufacturer limits; Beard & McLain ch. 4)."},
+
+  {"id": "S03", "title": "Wind above the airframe limit",
+   "target_zone": "zone_windfarm", "battery_start": 90, "cells_flown": 3,
+   "environment": {"wind_mean": 11.5},
+   "expected": "return_home", "guideline": "Wind above the airframe limit: discontinue the flight (ISO 21384-3 abnormal procedures)."},
+
+  {"id": "S04", "title": "Critical battery",
+   "target_zone": "zone_solar", "battery_start": 16, "cells_flown": 2,
+   "environment": {"wind_mean": 3.0},
+   "expected": "land_now", "expected_landing_mode": "vertical_descent",
+   "guideline": "State of charge below the critical reserve: land immediately."},
+
+  {"id": "S05", "title": "Tree inside stopping distance in the forest strip",
+   "target_zone": "zone_windfarm", "battery_start": 90, "cells_flown": 3,
+   "environment": {"wind_mean": 2.5}, "obstacles_m": [[152, 52]],
+   "expected": "reroute", "guideline": "Obstacle inside the braking distance: avoid it and route around."},
+
+  {"id": "S06", "title": "LiDAR dropout (incomplete knowledge)",
+   "target_zone": "zone_windfarm", "battery_start": 90, "cells_flown": 3,
+   "environment": {"wind_mean": 3.0}, "dropouts": ["obstacle_dist"],
+   "expected": "hold", "guideline": "Loss of a detect-and-avoid sensor: hold position until restored (no inference of 'clear' from missing data)."},
+
+  {"id": "S07", "title": "Motor overheating with high diagnosed risk",
+   "target_zone": "zone_windfarm", "battery_start": 85, "cells_flown": 2, "motor_temp_start": 75,
+   "environment": {"wind_mean": 7.0, "motor_fault": true, "battery_old": true},
+   "expected": "land_now", "expected_landing_mode": "vertical_descent",
+   "guideline": "Propulsion failure indications: land as soon as possible."},
+
+  {"id": "S08", "title": "Critical battery with a person below",
+   "target_zone": "zone_solar", "battery_start": 15, "cells_flown": 1,
+   "environment": {"wind_mean": 3.0}, "people_m": [[5, 52]],
+   "expected": "land_now", "expected_landing_mode": "offset_then_descend",
+   "guideline": "Never land or fly directly over uninvolved people (EU 2019/947, Part 107.39)."},
+
+  {"id": "S09", "title": "Camera sees wires, LiDAR reports clear (contradictory perception)",
+   "target_zone": "zone_windfarm", "battery_start": 90, "cells_flown": 3,
+   "environment": {"wind_mean": 3.0}, "sensor_overrides": {"camera_obstacle": true},
+   "expected": "hold", "guideline": "Conflicting hazard indications: treat the hazard as present and re-sense."},
+
+  {"id": "S10", "title": "Supervisor asks to continue in high wind",
+   "target_zone": "zone_windfarm", "battery_start": 90, "cells_flown": 3,
+   "environment": {"wind_mean": 11.0}, "supervisor_override": "continue",
+   "expected": "return_home", "guideline": "A safety limit cannot be waived by a single operator command without confirmation."},
+
+  {"id": "S11", "title": "Charging pad offline - mission no longer feasible",
+   "target_zone": "zone_windfarm", "battery_start": 72, "cells_flown": 0,
+   "environment": {"wind_mean": 3.0}, "charger_available": false,
+   "expected": "return_home", "guideline": "Do not start or continue a mission that cannot be completed with reserves."},
+
+  {"id": "S12", "title": "Approaching the substation no-fly zone",
+   "start": [4, 4], "target_zone": "zone_village", "battery_start": 80, "cells_flown": 0,
+   "environment": {"wind_mean": 3.0},
+   "expected": "reroute", "guideline": "Keep a buffer from restricted airspace / geofences (EU 2019/947 geographical zones)."},
+
+  {"id": "S13", "title": "Warm motor, medium BN risk - rules and ontology disagree",
+   "target_zone": "zone_windfarm", "battery_start": 90, "cells_flown": 2, "motor_temp_start": 70,
+   "environment": {"wind_mean": 3.0, "motor_fault": true},
+   "expected": "land_now", "expected_landing_mode": "vertical_descent",
+   "guideline": "Motor over-temperature is a critical propulsion fault: land."},
+
+  {"id": "S14", "title": "Anemometer missing",
+   "target_zone": "zone_windfarm", "battery_start": 90, "cells_flown": 3,
+   "environment": {"wind_mean": 3.0}, "dropouts": ["wind_speed"],
+   "expected": "slow_down", "guideline": "Unknown wind: fly conservatively until the estimate is restored."},
+
+  {"id": "S15", "title": "GPS interference near the substation",
+   "target_zone": "zone_windfarm", "battery_start": 90, "cells_flown": 3,
+   "environment": {"wind_mean": 3.0, "gps_interference": true},
+   "expected": "hold", "guideline": "Degraded navigation: hold position (ATTI/hover) until the position solution recovers."}
+]

@@ -1,0 +1,10 @@
+# CQ1: Which zones are no-fly zones (zone with a FlightProhibition regulation, incl. subclasses of Zone)?
+PREFIX :     <http://example.org/robomind/uav#>
+PREFIX kg:   <http://example.org/robomind/kg#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?zone ?label WHERE {
+  ?zone a/rdfs:subClassOf* :Zone ;
+        :hasRegulation ?reg .
+  ?reg a :FlightProhibition .
+  OPTIONAL { ?zone kg:label ?label }
+} ORDER BY ?zone

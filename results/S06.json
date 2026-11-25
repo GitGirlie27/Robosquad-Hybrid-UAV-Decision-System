@@ -1,0 +1,188 @@
+{
+  "id": "S06",
+  "title": "LiDAR dropout (incomplete knowledge)",
+  "expected": "hold",
+  "readings": {
+    "battery": 84.9,
+    "wind_speed": 2.8,
+    "obstacle_dist": null,
+    "gps_hdop": 1.3,
+    "visibility": 9078.0,
+    "geofence_dist": 190.4,
+    "motor_temp": 42.0,
+    "drain_rate": 1.79,
+    "vibration": 0.39,
+    "position_drift": 0.98,
+    "person_detected": false,
+    "camera_obstacle": false,
+    "zone": null,
+    "position": [
+      3,
+      1
+    ]
+  },
+  "bn": {
+    "evidence": {
+      "Wind": "low",
+      "DrainRate": "normal",
+      "Vibration": "normal",
+      "MotorTemp": "normal",
+      "GPSQuality": "good",
+      "PositionDrift": "low"
+    },
+    "unobserved": [],
+    "p_risk": {
+      "low": 0.8995,
+      "medium": 0.0802,
+      "high": 0.0203
+    },
+    "risk": "low",
+    "p_motor_fault": 0.0007,
+    "p_gps_interference": 0.0172
+  },
+  "ontology": {
+    "faults": [],
+    "zone_hazards": [],
+    "nofly": [
+      "zone_airfield",
+      "zone_substation"
+    ]
+  },
+  "fuzzy": {
+    "speed": 1.08,
+    "inputs_used": {
+      "wind": 2.8,
+      "battery": 84.9,
+      "obstacle": 0.0
+    },
+    "substituted": [
+      "obstacle"
+    ],
+    "fired": [
+      {
+        "rule": "F1",
+        "strength": 1.0,
+        "then": "crawl",
+        "if": "obstacle is near",
+        "why": "an obstacle inside stopping distance dominates everything"
+      }
+    ]
+  },
+  "rules": {
+    "decision": "hold",
+    "facts_used": [
+      "action_priority([land_now,return_home,hold,reroute,slow_down,continue])",
+      "not recommend(land_now)",
+      "not recommend(return_home)",
+      "critical_sensor(obstacle_dist)",
+      "not reading(obstacle_dist,A)"
+    ],
+    "fired_rules": [
+      "r45",
+      "r27",
+      "r8",
+      "r2"
+    ],
+    "landing_mode": "vertical_descent",
+    "missing_sensors": [
+      "obstacle_dist"
+    ],
+    "recommendations": [
+      "hold",
+      "continue"
+    ],
+    "speed": "nominal",
+    "speed_exceptions": [],
+    "facts": [
+      "reading(battery, 84.9)",
+      "reading(wind_speed, 2.8)",
+      "reading(gps_hdop, 1.3)",
+      "reading(visibility, 9078.0)",
+      "reading(geofence_dist, 190.4)",
+      "reading(motor_temp, 42.0)",
+      "nofly_zone(zone_airfield)",
+      "nofly_zone(zone_substation)",
+      "bn_risk(low)",
+      "bn_motor_fault(0.0007)",
+      "return_need(16.7)"
+    ]
+  },
+  "rule_explanation": "WHY decision = hold\n  [r45] decision(hold)\n    fact: action_priority([land_now,return_home,hold,reroute,slow_down,continue])\n    not provable (NAF): recommend(land_now)\n    not provable (NAF): recommend(return_home)\n    [r27] recommend(hold)\n      [r8] obstacle_unknown\n        [r2] sensor_missing(obstacle_dist)\n          fact: critical_sensor(obstacle_dist)\n          not provable (NAF): reading(obstacle_dist,A)\n",
+  "plan": null,
+  "final_plan": null,
+  "resolution": {
+    "decision": "hold",
+    "speed": 0.0,
+    "conflicts": [],
+    "rejected_override": null
+  },
+  "decision": "hold",
+  "speed": 0.0,
+  "landing_mode": "vertical_descent",
+  "trajectory": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ]
+  ],
+  "explanation": "DECISION: HOLD at 0.0 m/s  (advisory - supervisor confirms)\n  MISSING DATA: obstacle_dist -> safe fallbacks applied (rules r2/r8/r10/r18/r19, BN marginalisation, fuzzy worst-case)\n- Rule base: decision 'hold' via rules r45, r27, r8, r2; all recommendations ['hold', 'continue']; speed nominal\n- Bayesian net: P(FlightRisk)= low 0.90 / medium 0.08 / high 0.02 -> risk 'low'; P(MotorFault)=0.00; evidence {'Wind': 'low', 'DrainRate': 'normal', 'Vibration': 'normal', 'MotorTemp': 'normal', 'GPSQuality': 'good', 'PositionDrift': 'low'}\n- Fuzzy: 1.08 m/s; strongest rule F1 (IF obstacle is near THEN crawl, strength 1.0); worst-case substituted for ['obstacle']",
+  "plain": {
+    "headline": "Hover in place.",
+    "action": "hold",
+    "reasons": [
+      {
+        "text": "The obstacle sensor (LiDAR) is not reporting. The system cannot know whether the path is clear, so it does not assume that it is.",
+        "short": "the obstacle sensor is offline",
+        "tag": "LiDAR offline",
+        "anchor": "uav",
+        "counterfactual": "the LiDAR came back online",
+        "layer": "rules",
+        "refs": [
+          "r8"
+        ],
+        "n": 1
+      }
+    ],
+    "speed": "Stop forward flight (0 m/s) and hover until the situation is clear.",
+    "why_not": [
+      {
+        "q": "Why not just continue the mission?",
+        "a": "Because the obstacle sensor is offline."
+      },
+      {
+        "q": "Why not land immediately?",
+        "a": "Landing is not needed yet: the battery (84.9 %) is above the 15 % emergency level and a motor fault is unlikely (0 %)."
+      },
+      {
+        "q": "Why not fly home?",
+        "a": "Moving while the drone cannot see or locate itself reliably is riskier than hovering until the problem clears."
+      }
+    ],
+    "what_if": "The drone could continue the mission if the LiDAR came back online.",
+    "missing": [
+      "LiDAR obstacle distance: missing, path treated as possibly blocked"
+    ],
+    "confidence": {
+      "level": "low",
+      "why": "information is missing, so the advice is a precaution, not a confirmed diagnosis",
+      "votes": {
+        "rule base": "hold",
+        "risk model": "continue"
+      }
+    },
+    "ask": "Please confirm: hover in place. This is advice only; you remain in command."
+  },
+  "plain_text": "HOVER IN PLACE.\n\nWhy:\n 1. The obstacle sensor (LiDAR) is not reporting. The system cannot know whether the path is clear, so it does not assume that it is.\n\nStop forward flight (0 m/s) and hover until the situation is clear.\n\nWhy not just continue the mission?\n   Because the obstacle sensor is offline.\n\nWhy not land immediately?\n   Landing is not needed yet: the battery (84.9 %) is above the 15 % emergency level and a motor fault is unlikely (0 %).\n\nWhy not fly home?\n   Moving while the drone cannot see or locate itself reliably is riskier than hovering until the problem clears.\n\nWhat would change the advice:\n   The drone could continue the mission if the LiDAR came back online.\n\nMissing information:\n   - LiDAR obstacle distance: missing, path treated as possibly blocked\n\nConfidence: low - information is missing, so the advice is a precaution, not a confirmed diagnosis.\n\nPlease confirm: hover in place. This is advice only; you remain in command."
+}
