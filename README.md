@@ -1,4 +1,4 @@
-# RoboMind-UAV — Hybrid Knowledge-Based Decision System for a Quadrotor Inspection UAV
+# Robosquad-UAV Hybrid Knowledge-Based Decision System for a Quadrotor Inspection UAV
 
 CCP-AI-401 PBL project. **Robot:** quadrotor UAV (wind and battery risk, no-fly zones, inspection route planning).
 **Extension:** explainability module — every decision gets a **plain-language explanation** and a **visual
